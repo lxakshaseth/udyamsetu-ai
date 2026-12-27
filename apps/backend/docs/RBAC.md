@@ -1,0 +1,3 @@
+# Authorization policies
+
+Authentication and role guards are registered globally. The reusable case access policy permits owners to read or perform owner actions on their own non-deleted cases. It permits reviewers to read or review only while a matching non-revoked assignment is within its validity window. Rule maintainers are denied private case access. This policy is not yet wired to business endpoints, because no case endpoints exist. Nested-resource policies and privileged role provisioning remain unimplemented. Roles and account status come from application records, not JWT user metadata.

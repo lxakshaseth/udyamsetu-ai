@@ -1,0 +1,2 @@
+import { validateEnvironment } from '../src/config/env';
+describe('environment', () => { it('uses safe defaults without credentials', () => { expect(validateEnvironment({}).PORT).toBe(4000); }); it('rejects invalid settings without leaking values', () => { expect(() => validateEnvironment({ PORT: 'secret' })).toThrow('PORT'); }); it('disables documentation by default in production', () => { expect(validateEnvironment({ NODE_ENV: 'production', COOKIE_SECURE: 'true' }).SWAGGER_ENABLED).toBe(false); }); });

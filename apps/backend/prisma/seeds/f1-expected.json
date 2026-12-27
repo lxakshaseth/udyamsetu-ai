@@ -1,0 +1,10 @@
+{
+  "caseReference": "F1",
+  "revision": 2,
+  "route": "B",
+  "ready": false,
+  "retained": ["D1", "C1"],
+  "missing": ["D2", "L1"],
+  "superseded": ["draft-r1"],
+  "next": "Upload Site 2 proof"
+}

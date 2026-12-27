@@ -1,0 +1,10 @@
+import { INestApplication, ValidationError, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { json, urlencoded } from 'express';
+import { ApplicationException, ErrorCode, FieldError, GlobalExceptionFilter, requestId } from './common/http';
+import type { Environment } from './config/env';
+function details(errors: ValidationError[], parent = ''): FieldError[] { return errors.flatMap(e => { const field = parent ? parent + '.' + e.property : e.property; return [...Object.values(e.constraints ?? {}).map(message => ({ field, message })), ...details(e.children ?? [], field)]; }); }
+export function setupApp(app: INestApplication): void { const config = app.get(ConfigService<Environment,true>); app.use(requestId); app.use(cookieParser()); app.use(helmet({ contentSecurityPolicy: { directives: { scriptSrc: ["'self'", "'unsafe-inline'"], styleSrc: ["'self'", "'unsafe-inline'"] } } })); app.enableCors({origin:config.get('CORS_ORIGINS',{infer:true}).split(',').map(s => s.trim())}); app.use(json({limit:'1mb'})); app.use(urlencoded({extended:false,limit:'1mb'})); app.setGlobalPrefix(config.get('API_PREFIX',{infer:true})); app.useGlobalPipes(new ValidationPipe({whitelist:true,forbidNonWhitelisted:true,transform:true,forbidUnknownValues:true,exceptionFactory: errors => new ApplicationException(422,ErrorCode.VALIDATION_ERROR,'Validation failed',details(errors))})); app.useGlobalFilters(new GlobalExceptionFilter()); app.enableShutdownHooks(); if (config.get('SWAGGER_ENABLED',{infer:true})) { const doc = SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('UdyamSetu AI Backend API').setDescription('Application preparation; demonstration results are not official decisions.').setVersion(config.get('APP_VERSION',{infer:true})).addBearerAuth().addGlobalParameters({name:'X-Request-ID',in:'header',required:false,schema:{type:'string'}}).build()); SwaggerModule.setup('docs',app,doc,{jsonDocumentUrl:'docs-json'}); } }

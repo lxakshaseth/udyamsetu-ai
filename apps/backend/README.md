@@ -1,0 +1,42 @@
+# UdyamSetu AI backend
+
+This NestJS foundation supports an application preparation platform. It does not make official decisions or implement business workflows. The frontend, backend and future FastAPI service are independent applications; only the backend will write business records.
+
+## Setup
+
+Requires Node.js 24 LTS and npm. From PowerShell or a Linux shell, change to `apps/backend` and run `npm ci`. In PowerShell, run `Copy-Item .env.example .env` (Linux: `cp .env.example .env`). Edit `.env` as needed. Database, Supabase and AI credentials are optional and unused in this part. Never commit credentials. Set `SWAGGER_ENABLED=false` in production unless public documentation is explicitly intended.
+
+Run `npm run start:dev`, or `npm run build` then `npm run start:prod`. The default port is 4000. Set `CORS_ORIGINS` to a comma-separated list of exact allowed HTTP origins. The server validates environment configuration at startup. JSON and URL-encoded bodies are limited to 1 MB; `MAX_FILE_SIZE_MB` is reserved for future upload implementation.
+
+## Endpoints
+
+- `GET /v1/health` service status
+- `GET /v1/health/live` process liveness
+- `GET /v1/health/ready` readiness of implemented dependencies
+- `/docs` Swagger UI and `/docs-json` OpenAPI JSON when enabled
+
+Readiness checks PostgreSQL and returns 503 when it is unconfigured or unreachable. Future database, Supabase Auth/Storage, and FastAPI clients belong behind backend modules; the AI service must not write business records or make final compliance decisions.
+
+## Conventions and security
+
+Responses use a `success`, `message`, `data` or `error`, and `meta` envelope. Metadata contains the request ID and timestamp. Invalid DTO fields yield 422 with field-level details, malformed JSON yields 400, and unexpected errors are sanitized. A valid `X-Request-ID` is propagated; otherwise one is generated. Request logs omit bodies and headers. HTTP security headers, origin allowlisting and in-memory throttling are enabled. In-memory limits are per process and do not enforce a shared quota across instances; production deployments need a shared rate-limiting solution. Configure trusted proxy handling deliberately before deployment behind a proxy.
+
+## Development and tests
+
+Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test`, and `npm run test:e2e`. `npm run test:watch`, `npm run test:cov`, and `npm run format` are also available. If startup fails, check the reported environment variable names, port availability, Node version, and installed dependencies. No external services are needed.
+
+## Layout and scope
+
+`src/config` validates settings; `src/common` contains HTTP conventions; `src/modules/health` implements health checks. Empty feature and infrastructure directories and `prisma` reserve space for future work. Prisma schema and database integration are present; authentication and business APIs remain future work.
+
+## Database integration (Part 02 in progress)
+
+See [database architecture](docs/DATABASE.md), [relationship diagram](docs/DATABASE_ERD.md), and [Supabase setup](docs/SUPABASE_SETUP.md). Configure `DATABASE_URL` for runtime and `DIRECT_URL` for migration use. Readiness returns 503 until a database is reachable. The fictional F1 seed requires an isolated non-production database and explicit confirmation; no Supabase Auth accounts are created.
+
+## Authentication work in progress
+
+See [authentication status](docs/AUTHENTICATION.md). No login or session-creation endpoint exists; do not deploy this foundation as a complete authentication system.
+
+## Case management work in progress
+
+See [case management status](docs/CASE_MANAGEMENT.md) and [implemented routes](docs/CASE_API.md). Part 03 does not yet provide user login, and lifecycle and deletion actions remain unimplemented.
