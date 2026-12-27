@@ -9,7 +9,7 @@ async function main(): Promise<void> {
     for (const [n, fullName, role] of [[1,'Fictional Owner One',UserRole.OWNER],[2,'Fictional Owner Two',UserRole.OWNER],[3,'Fictional Reviewer',UserRole.REVIEWER],[4,'Fictional Maintainer One',UserRole.RULE_MAINTAINER],[5,'Fictional Maintainer Two',UserRole.RULE_MAINTAINER]] as const) {
       await tx.user.upsert({where:{id:id(n)},update:{},create:{id:id(n),authUserId:id(n+100),fullName,role,preferredLanguage:'en'}});
     }
-    await tx.journey.upsert({where:{id:id(10)},update:{},create:{id:id(10),code:'F1',name:'Fictional training journey',description:'Demonstration only; not official requirements.',jurisdiction:'fictional',version:'1',isTraining:true,isActive:true,configuration:{}}});
+    await tx.journey.upsert({where:{id:id(10)},update:{},create:{id:id(10),code:'F1',name:'Fictional training journey',description:'Demonstration only; not official requirements.',jurisdiction:'fictional',version:'1',isTraining:true,isActive:true,configuration:{factRegistryVersion:'training-v1',allowedFactFields:['business_name','active_sites','employee_count','designated_contact','annual_turnover']}}});
     await tx.source.upsert({where:{id:id(11)},update:{},create:{id:id(11),sourceCode:'F1-SOURCE',title:'Fictional training reference',issuer:'Training',jurisdiction:'fictional',version:'1',effectiveFrom:timestamp,contentHash:'synthetic-training-source-v1',isTraining:true,reviewStatus:'REVIEWED'}});
     const rules = [
       ['S1','Exactly one active business site selects Route A'],

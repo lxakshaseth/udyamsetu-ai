@@ -1,0 +1,5 @@
+# Revision workflow: preliminary
+
+The batch transaction reserves the idempotency key, locks an owner case at its expected revision, validates all manual candidates against the configured training registry, writes resolution events and, when values change, advances the case once and creates an immutable snapshot carrying forward its evidence snapshot. It supersedes existing application drafts, writes audit events, and queues one pending EVALUATION job. There is no rule engine or evaluation worker; old evaluations remain historical and no new readiness decision is fabricated. Idempotency replays are checked before stale revision checks and recheck current owner access.
+
+Batch REMOVE and evidence actions, full dependency impact calculation, active evaluation processing, stale-worker protection, exact source provenance and comprehensive concurrency coverage remain outstanding. Application-level writes preserve fact history, but the database does not yet enforce a complete append-only fact-event policy.

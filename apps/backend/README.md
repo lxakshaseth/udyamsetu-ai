@@ -1,6 +1,6 @@
 # UdyamSetu AI backend
 
-This NestJS foundation supports an application preparation platform. It does not make official decisions or implement business workflows. The frontend, backend and future FastAPI service are independent applications; only the backend will write business records.
+This NestJS foundation supports an application preparation platform. Its business workflows are incomplete and it does not make official decisions. The frontend, backend and future FastAPI service are independent applications; only the backend will write business records.
 
 ## Setup
 
@@ -48,3 +48,7 @@ See [conversations](docs/CONVERSATIONS.md) and [conversation API](docs/CONVERSAT
 ## Document and evidence work in progress
 
 See [document management](docs/DOCUMENT_MANAGEMENT.md), [document API](docs/DOCUMENT_API.md), and [evidence management](docs/EVIDENCE_MANAGEMENT.md). Owner-scoped metadata reads and pending mappings are implemented; no uploads or private storage integration exist.
+
+## Fact management work in progress
+
+See [fact management](docs/FACT_MANAGEMENT.md), [fact API](docs/FACT_API.md), and [revision workflow](docs/REVISION_WORKFLOW.md). The implemented path is limited to explicitly enabled fictional training fields and manual candidates; the rule engine and evidence confirmation are not implemented.

@@ -106,6 +106,7 @@ enum JobType {
   FACT_EXTRACTION
   DOCUMENT_ANALYSIS
   REPORT_GENERATION
+  EVALUATION
   DATA_DELETION
 
   @@schema("app")
@@ -351,6 +352,13 @@ model FactEvent {
   documentId             String?     @map("document_id") @db.Uuid
   fieldName              String      @map("field_name")
   typedValue             Json        @map("typed_value") @db.JsonB
+  originalValue          Json?       @map("original_value") @db.JsonB
+  originalUnit           String?     @map("original_unit")
+  decisionReason         String?     @map("decision_reason")
+  inputRevision          Int?        @map("input_revision")
+  candidateId            String?     @unique @map("candidate_id") @db.Uuid
+  candidateRelation      FactEvent?  @relation("FactResolution", fields: [candidateId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  resolution             FactEvent?  @relation("FactResolution")
   valueType              String      @map("value_type")
   unit                   String?
   period                 String?

@@ -15,3 +15,7 @@ Part 04 adds `app.cases.metadata_version` (not yet used for mutations) and `app.
 Part 05 adds turn status, processing version, retry fields, a per-case turn counter and an optional case-scoped job-to-turn foreign key. Counter backfill and the insert trigger preserve existing fixture ordering. Review and test runtime role grants for migrations before deployment.
 
 The pending-evidence migration adds a partial unique index for case, document, requirement and site, including null site values. Existing duplicate pending mappings must be reviewed before applying that migration to any populated database; no production migration was run.
+
+Part 07 adds an optional self-referencing candidate resolution link, preserved original input fields, a decision reason and input revision, plus the EVALUATION job enum. A unique candidate link and a same-case foreign key help prevent double resolution and cross-case links. This migration does not make fact events fully append-only or implement privacy-aware deletion.
+
+A separate partial unique index allows at most one active pending or processing EVALUATION job per case revision. There is still no evaluation worker or result integration.

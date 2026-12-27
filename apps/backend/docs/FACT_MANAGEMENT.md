@@ -1,0 +1,7 @@
+# Fact management: work in progress
+
+The implemented workflow supports manual USER_INPUT candidates for explicitly configured fictional F1 training journeys. A candidate is not a confirmed fact. Owners can submit a batch of CONFIRM, CORRECT, or REJECT actions; a changed confirmed snapshot creates one immutable business revision in the same database transaction. Original candidate events remain intact, and resolution events reference them. Equal-value confirmation and rejection do not advance the business revision.
+
+Only the five fields documented in FACT_VALIDATION.md are available, and only when the F1 journey's trusted configuration explicitly enables them and its training ruleset is independently reviewed and published. The synthetic seed configures new training journeys; existing journey configuration is not silently changed. AI, document, voice and reviewer candidates are rejected by this preliminary confirmation path because their provenance workflows are not implemented.
+
+Conflict handling is limited to detecting different unresolved candidate values for the same field and input revision. A batch can explicitly confirm one and reject the others. Dedicated conflict records, removal, comprehensive source provenance, evidence actions and several other Part 07 features are not implemented. Normal users cannot reach the protected API until authentication and CSRF work from Part 03 is complete.

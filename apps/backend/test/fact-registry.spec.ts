@@ -1,0 +1,8 @@
+import { FactFieldRegistry } from '../src/modules/facts/registry/fact-field.registry';
+const registry=new FactFieldRegistry();
+describe('training fact normalization',()=>{
+ it('preserves false and zero and trims names',()=>{expect(registry.normalize('designated_contact',false).value).toBe(false);expect(registry.normalize('active_sites',0).value).toBe(0);expect(registry.normalize('business_name','  Example  ').value).toBe('Example');});
+ it('normalizes Indian financial units exactly without floating point',()=>{expect(registry.normalize('annual_turnover','12.5','INR_LAKH','FY2025-26').value).toBe('1250000');expect(registry.normalize('annual_turnover','1.000001','INR_CRORE','FY2025-26').value).toBe('10000010');expect(registry.normalize('annual_turnover','1,23,456.78','INR','FY2025-26').value).toBe('123456.78');});
+ it('rejects ambiguous amounts, invalid periods, unsafe integers and unsupported fields',()=>{expect(()=>registry.normalize('annual_turnover',12.5,'INR_LAKH','FY2025-26')).toThrow();expect(()=>registry.normalize('annual_turnover','1','INR','FY2025-27')).toThrow();expect(()=>registry.normalize('active_sites',Number.MAX_SAFE_INTEGER+1)).toThrow();expect(()=>registry.normalize('__proto__','x')).toThrow();});
+ it('requires explicit reviewed training configuration for each field',()=>{const config={factRegistryVersion:'training-v1',allowedFactFields:['active_sites']};expect(registry.isEnabled(config,'F1','1',true,'active_sites')).toBe(true);expect(registry.isEnabled({},'F1','1',true,'active_sites')).toBe(false);expect(registry.isEnabled(config,'F1','1',false,'active_sites')).toBe(false);});
+});
