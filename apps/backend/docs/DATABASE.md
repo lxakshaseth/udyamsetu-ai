@@ -11,3 +11,5 @@ Do not place secrets, transcripts or full business payloads in audit metadata or
 Migrations are version controlled. Apply reviewed migrations with a direct/session connection, never a transaction pooler; do not reset existing databases. Prisma does not enforce ownership or automatically attach Supabase Auth identity. Only the backend may write business records.
 
 Part 04 adds `app.cases.metadata_version` (not yet used for mutations) and `app.case_reference_seq`. The runtime role requires explicit sequence USAGE and appropriate table grants; the migration does not grant them automatically. Review grants for the selected runtime role before deployment.
+
+Part 05 adds turn status, processing version, retry fields, a per-case turn counter and an optional case-scoped job-to-turn foreign key. Counter backfill and the insert trigger preserve existing fixture ordering. Review and test runtime role grants for migrations before deployment.

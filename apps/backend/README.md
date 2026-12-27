@@ -40,3 +40,7 @@ See [authentication status](docs/AUTHENTICATION.md). No login or session-creatio
 ## Case management work in progress
 
 See [case management status](docs/CASE_MANAGEMENT.md) and [implemented routes](docs/CASE_API.md). Part 03 does not yet provide user login, and lifecycle and deletion actions remain unimplemented.
+
+## Conversation work in progress
+
+See [conversations](docs/CONVERSATIONS.md) and [conversation API](docs/CONVERSATION_API.md). Text turns are queued but processing is disabled; voice and audio storage are not implemented.

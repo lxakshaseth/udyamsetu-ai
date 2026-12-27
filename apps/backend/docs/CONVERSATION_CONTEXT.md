@@ -1,0 +1,3 @@
+# Conversation context: preliminary
+
+An internal context builder selects the exact current confirmed snapshot, the matching saved evaluation and bounded recent turns at or before the selected turn. It scopes queries to the owner or active reviewer assignment, orders turns chronologically, and drops oldest turns first when enforcing the configured character budget. If the confirmed snapshot and latest included turn cannot fit, it fails rather than truncate structured data. Missing evaluations are represented as null. Clarification state is not implemented and is explicitly null. The builder is not wired to a worker or any provider and needs further consistency and privacy testing before use.

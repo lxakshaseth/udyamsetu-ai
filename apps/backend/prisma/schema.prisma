@@ -38,6 +38,19 @@ enum CaseStatus {
   @@schema("app")
 }
 
+enum TurnStatus {
+  RECEIVED
+  QUEUED
+  PROCESSING
+  AWAITING_CONFIRMATION
+  AWAITING_CLARIFICATION
+  COMPLETED
+  FAILED
+  CANCELLED
+  SUPERSEDED
+  @@schema("app")
+}
+
 enum TurnType {
   TEXT
   VOICE
@@ -248,6 +261,7 @@ model Case {
   status                  CaseStatus       @default(DRAFT)
   currentRevision         Int              @default(0) @map("current_revision")
   metadataVersion         Int              @default(0) @map("metadata_version")
+  nextTurnNumber          Int              @default(1) @map("next_turn_number")
   activeRulesetId         String           @map("active_ruleset_id") @db.Uuid
   lastActivityAt          DateTime         @default(now()) @map("last_activity_at") @db.Timestamptz(6)
   closedAt                DateTime?        @map("closed_at") @db.Timestamptz(6)
@@ -304,6 +318,7 @@ model Turn {
   actorId            String?     @map("actor_id") @db.Uuid
   turnNumber         Int         @map("turn_number")
   type               TurnType
+  status             TurnStatus  @default(RECEIVED)
   language           String
   inputText          String?     @map("input_text")
   transcript         String?
@@ -313,6 +328,12 @@ model Turn {
   responseText       String?     @map("response_text")
   processingMetadata Json        @map("processing_metadata") @db.JsonB
   audioDeletedAt     DateTime?   @map("audio_deleted_at") @db.Timestamptz(6)
+  processingVersion  Int         @default(1) @map("processing_version")
+  retryCount         Int         @default(0) @map("retry_count")
+  failureCode        String?     @map("failure_code")
+  processedAt        DateTime?   @map("processed_at") @db.Timestamptz(6)
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  job_turnId         Job[]       @relation("Job_turnId")
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   caseIdRelation     Case        @relation("Turn_caseId", fields: [caseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   actorIdRelation    User?       @relation("Turn_actorId", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -413,6 +434,8 @@ model Job {
   id                 String    @id @default(uuid()) @db.Uuid
   caseId             String    @map("case_id") @db.Uuid
   documentId         String?   @map("document_id") @db.Uuid
+  turnId             String?   @map("turn_id") @db.Uuid
+  turnIdRelation     Turn?     @relation("Job_turnId", fields: [turnId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   type               JobType
   status             JobStatus @default(PENDING)
   inputRevision      Int       @map("input_revision")
@@ -432,6 +455,7 @@ model Job {
   documentIdRelation Document? @relation("Job_documentId", fields: [documentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([status, runAfter])
+  @@index([turnId])
   @@map("jobs")
   @@schema("app")
 }
