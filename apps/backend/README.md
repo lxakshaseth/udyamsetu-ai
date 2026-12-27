@@ -44,3 +44,7 @@ See [case management status](docs/CASE_MANAGEMENT.md) and [implemented routes](d
 ## Conversation work in progress
 
 See [conversations](docs/CONVERSATIONS.md) and [conversation API](docs/CONVERSATION_API.md). Text turns are queued but processing is disabled; voice and audio storage are not implemented.
+
+## Document and evidence work in progress
+
+See [document management](docs/DOCUMENT_MANAGEMENT.md), [document API](docs/DOCUMENT_API.md), and [evidence management](docs/EVIDENCE_MANAGEMENT.md). Owner-scoped metadata reads and pending mappings are implemented; no uploads or private storage integration exist.

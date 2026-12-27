@@ -1,0 +1,5 @@
+# Evidence management: work in progress
+
+Evidence reads preserve document, confirmed-fact and site references, status and revision interval. The checklist reads only an evaluation matching the current revision and active ruleset. It reports pending mappings separately and never turns an upload or extraction into accepted evidence. It does not infer requirements when no saved evaluation exists. When saved evaluation JSON contains missing requirements but no relational requirement results, the saved list is returned separately; summary counts reflect only actual relational results.
+
+An owner may create a pending document mapping only for an applicable site-specific requirement already present in the current saved evaluation. The operation checks document/case identity, revision, page availability and idempotency, records a sanitized audit event, and does not change readiness or confirm evidence. Editing, accepting, invalidating and superseding evidence is not implemented. Site-specific mutation validation and historical authorization require further work. No decision engine is implemented.

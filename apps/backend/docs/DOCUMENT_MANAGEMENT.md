@@ -1,0 +1,5 @@
+# Document management: work in progress
+
+Only owner-scoped metadata listing and retrieval are implemented. Responses exclude storage keys, hashes, binary data and provider metadata. Owner access is checked against the case and deletion state in each query. Reviewer document access fails closed until document-level relevance is defined and enforced. No upload, preview, download, storage adapter, replacement, versioning, processing, retention or cleanup exists yet. An internal Sharp-based validator checks JPEG, PNG and WebP signatures, declared MIME, decoded structure and pixel limits using synthetic tests. It is not connected to an upload route and has no parser timeout or malware scanner. PDF validation is not implemented; no file type has been approved for production upload.
+
+The configured limits are preparatory and are not evidence that upload validation exists. `DOCUMENT_PROCESSING_ENABLED` and `DOCUMENT_CLEANUP_ENABLED` must remain false: startup rejects true because the respective worker is not implemented. Retention defaults are development configuration, not legal requirements.

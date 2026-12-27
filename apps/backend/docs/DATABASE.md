@@ -13,3 +13,5 @@ Migrations are version controlled. Apply reviewed migrations with a direct/sessi
 Part 04 adds `app.cases.metadata_version` (not yet used for mutations) and `app.case_reference_seq`. The runtime role requires explicit sequence USAGE and appropriate table grants; the migration does not grant them automatically. Review grants for the selected runtime role before deployment.
 
 Part 05 adds turn status, processing version, retry fields, a per-case turn counter and an optional case-scoped job-to-turn foreign key. Counter backfill and the insert trigger preserve existing fixture ordering. Review and test runtime role grants for migrations before deployment.
+
+The pending-evidence migration adds a partial unique index for case, document, requirement and site, including null site values. Existing duplicate pending mappings must be reviewed before applying that migration to any populated database; no production migration was run.
