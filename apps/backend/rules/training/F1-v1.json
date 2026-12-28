@@ -1,0 +1,9 @@
+{
+  "id":"F1-v1", "schemaVersion":"1.0", "training":true, "routeRequired":true,
+  "rules":[
+    {"id":"S1","source":"F1/section-S1","when":{"eq":["active_sites",1]},"effect":{"type":"route","route":"A","requirements":[{"kind":"site_proofs"}]}},
+    {"id":"S2","source":"F1/section-S2","when":{"gte":["active_sites",2]},"effect":{"type":"route","route":"B","requirements":[{"kind":"site_proofs"},{"kind":"evidence","code":"L1"}]}},
+    {"id":"S3","source":"F1/section-S3","when":{"exists":"designated_contact"},"effect":{"type":"requirement","requirement":{"kind":"contact","code":"C1"}}},
+    {"id":"S4","source":"F1/section-S4","when":{"eq":["has_unresolved_kiosk",true]},"effect":{"type":"blocker","reason":"UNRESOLVED_KIOSK"}}
+  ]
+}

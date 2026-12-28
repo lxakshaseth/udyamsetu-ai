@@ -1,0 +1,6 @@
+{
+  "id":"DEMO-01-v1", "schemaVersion":"1.0", "training":true, "routeRequired":false,
+  "rules":[
+    {"id":"DEMO-01","source":"DEMO-01/section-1","when":{"gte":["annual_turnover",{"value":"5000000","unit":"INR","period":"FY2025-26"}]},"effect":{"type":"requirement","requirement":{"kind":"evidence","code":"DOCUMENT_B"}}}
+  ]
+}

@@ -1,5 +1,6 @@
 import { PrismaClient, UserRole, UserStatus, ApplicabilityStatus, FulfillmentStatus } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
+import { DecisionAvailabilityService } from '../src/modules/evaluations/services/decision-availability.service';
 import { DocumentsService } from '../src/modules/documents/documents.service';
 import { DocumentQueryDto } from '../src/modules/documents/dto/document-query.dto';
 import { EvidenceService } from '../src/modules/evidence/evidence.service';
@@ -8,7 +9,7 @@ import type { PrismaService } from '../src/infrastructure/database/prisma.servic
 const url=process.env.TEST_DATABASE_URL;
 if(!url) throw new Error('TEST_DATABASE_URL must point to an isolated database');
 const db=new PrismaClient({datasources:{db:{url}}});
-const docs=new DocumentsService(db as unknown as PrismaService), evidence=new EvidenceService(db as unknown as PrismaService);
+const docs=new DocumentsService(db as unknown as PrismaService), evidence=new EvidenceService(db as unknown as PrismaService), decision=new DecisionAvailabilityService(db as unknown as PrismaService);
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const owner={id:id(1),authUserId:id(101),fullName:'Fictional',email:null,preferredLanguage:'en',role:UserRole.OWNER,status:UserStatus.ACTIVE,sessionId:id(1000)};
 let temporaryRequirementId:string|undefined; let temporaryEvidenceId:string|undefined;
@@ -17,7 +18,8 @@ describe('document and evidence reads',()=>{
  it('returns only sanitized metadata for the owned case',async()=>{const rows=await docs.list(owner,id(50),new DocumentQueryDto());expect(rows).toHaveLength(1);const output=JSON.stringify(rows);expect(output).not.toContain('objectKey');expect(output).not.toContain('contentHash');expect(output).not.toContain('training/F1/proof');expect(rows[0].id).toBe(id(64));});
  it('conceals private documents from other owners and reviewers',async()=>{await expect(docs.list({...owner,id:id(2)},id(50),new DocumentQueryDto())).rejects.toMatchObject({status:404});await expect(docs.get({...owner,id:id(3),role:UserRole.REVIEWER},id(50),id(64))).rejects.toMatchObject({status:404});});
  it('preserves evidence source identity and revision intervals',async()=>{const q=new EvidenceQueryDto();q.revision=2;const rows=await evidence.list(owner,id(50),q);expect(rows.map(r=>r.requirementCode).sort()).toEqual(['C1','D1']);expect(rows.find(r=>r.requirementCode==='D1')?.siteId).toBe(id(62));expect(rows.find(r=>r.requirementCode==='C1')?.factEventId).toBe(id(61));q.revision=0;expect(await evidence.list(owner,id(50),q)).toHaveLength(0);});
- it('reads saved F1 missing requirements without inventing checklist results',async()=>{const c=await evidence.checklist(owner,id(50));expect(c.evaluationAvailable).toBe(true);expect(c.savedMissingRequirements).toEqual(['D2','L1']);expect(c.requirements).toEqual([]);expect(c.pendingMappings).toEqual([]);});
+ it('withholds an unverified current checklist',async()=>{const c=await evidence.checklist(owner,id(50));expect(c.evaluationAvailable).toBe(false);expect(c.evaluationStatus).toBe('UNAVAILABLE');expect(c.requirements).toEqual([]);expect(c.pendingMappings).toEqual([]);});
  it('creates only pending site-specific mappings with idempotent audit',async()=>{ const requirement=await db.requirementResult.create({data:{evaluationId:id(72),ruleId:id(41),requirementCode:'D2',siteId:id(63),applicability:ApplicabilityStatus.APPLICABLE,fulfillment:FulfillmentStatus.MISSING,reason:'Fictional',evidenceReferences:[],citedPassages:[]}}); temporaryRequirementId=requirement.id; const dto={documentId:id(64),requirementCode:'D2',siteId:id(63),expectedRevision:2}; const key=randomUUID(); const a=await evidence.createMapping(owner,id(50),dto,key,'test-req'); temporaryEvidenceId=a.id; const b=await evidence.createMapping(owner,id(50),dto,key,'test-req-2'); expect(a.id).toBe(b.id); expect(a.status).toBe('PENDING'); expect((await db.case.findUniqueOrThrow({where:{id:id(50)}})).currentRevision).toBe(2); expect(await db.auditLog.count({where:{caseId:id(50),entityId:a.id,action:'EVIDENCE_MAPPING_CREATED'}})).toBe(1); await expect(evidence.createMapping(owner,id(50),dto,randomUUID(),'duplicate')).rejects.toMatchObject({status:409}); await expect(evidence.createMapping(owner,id(50),{...dto,siteId:id(62)},randomUUID(),'wrong-site')).rejects.toMatchObject({status:422}); });
+ it('does not expose an unverified saved evaluation as a current decision',async()=>{const result=await decision.get(owner,id(50));expect(result.evaluationStatus).toBe('UNAVAILABLE');expect(result.ready).toBeNull();expect(result.route).toBeNull();});
  it('conceals unrelated evidence',async()=>{await expect(evidence.get({...owner,id:id(2)},id(50),id(65))).rejects.toMatchObject({status:404});});
 });

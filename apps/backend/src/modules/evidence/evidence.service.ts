@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ApplicabilityStatus, CaseStatus, DocumentStatus, EvidenceStatus, FulfillmentStatus, Prisma, UserRole } from '@prisma/client';
+import { ApplicabilityStatus, CaseStatus, DocumentStatus, EvidenceStatus, Prisma, UserRole } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { ApplicationException, ErrorCode } from '../../common/http';
 import { privateDocumentCaseScope } from '../../common/utils/private-document-scope';
@@ -45,10 +45,8 @@ export class EvidenceService {
  async checklist(user:AuthenticatedUser,caseId:string) {
   const scope=privateDocumentCaseScope(user); const c=await this.prisma.case.findFirst({where:{id:caseId,...scope},select:{currentRevision:true,activeRulesetId:true}}); if(!c) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
   const scopedCase={...scope,currentRevision:c.currentRevision,activeRulesetId:c.activeRulesetId};
-  const evaluation=await this.prisma.evaluation.findFirst({where:{caseId,revision:c.currentRevision,rulesetId:c.activeRulesetId,caseIdRelation:scopedCase},select:{route:true,readinessStatus:true,isReady:true,missingRequirements:true,requirementResult_evaluationId:{select:{requirementCode:true,siteId:true,applicability:true,fulfillment:true,reason:true},orderBy:{requirementCode:'asc'}}}});
-  if(!evaluation) return {revision:c.currentRevision,evaluationAvailable:false,requirements:[],pendingMappings:[]};
   const pending=await this.prisma.evidence.findMany({where:{caseId,caseIdRelation:scopedCase,status:EvidenceStatus.PENDING,validFromRevision:{lte:c.currentRevision},OR:[{validUntilRevision:null},{validUntilRevision:{gt:c.currentRevision}}]},select:{id:true,requirementCode:true,siteId:true}});
-  const requirements=evaluation.requirementResult_evaluationId; const applicable=requirements.filter(x=>x.applicability===ApplicabilityStatus.APPLICABLE);
-  return {revision:c.currentRevision,evaluationAvailable:true,route:evaluation.route,readiness:evaluation.readinessStatus,ready:evaluation.isReady,savedMissingRequirements:evaluation.missingRequirements,summary:{totalRequired:applicable.length,satisfied:applicable.filter(x=>x.fulfillment===FulfillmentStatus.SATISFIED).length,missing:applicable.filter(x=>x.fulfillment===FulfillmentStatus.MISSING).length,pendingMappings:pending.length},requirements,pendingMappings:pending};
+  return {revision:c.currentRevision,evaluationAvailable:false,evaluationStatus:'UNAVAILABLE',requirements:[],pendingMappings:pending};
+
  }
 }

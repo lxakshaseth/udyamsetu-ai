@@ -1,0 +1,5 @@
+import { classifyApplicability, classifyFulfillment } from '../src/modules/rules/engine/applicability';
+describe('applicability and fulfillment',()=>{
+ it('distinguishes present, false, explicitly conditional and unknown',()=>{expect(classifyApplicability({value:'TRUE',reasons:[]}).status).toBe('APPLICABLE');expect(classifyApplicability({value:'FALSE',reasons:[]}).status).toBe('INAPPLICABLE');expect(classifyApplicability({value:'FALSE',reasons:[]},'future-expansion').status).toBe('CONDITIONAL');expect(classifyApplicability({value:'UNKNOWN',reasons:['MISSING:x']},'future-expansion')).toEqual({status:'UNRESOLVED',trigger:null,reasons:['MISSING:x']});});
+ it('preserves detailed outcomes while mapping fulfillment',()=>{expect(classifyFulfillment('APPLICABLE','SATISFIED')).toEqual({status:'FULFILLED',detail:'SATISFIED'});expect(classifyFulfillment('APPLICABLE','FAILED').status).toBe('UNFULFILLED');expect(classifyFulfillment('APPLICABLE','CONFLICTING').status).toBe('UNKNOWN');expect(classifyFulfillment('INAPPLICABLE','MISSING').status).toBe('NOT_APPLICABLE');});
+});

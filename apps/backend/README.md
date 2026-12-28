@@ -52,3 +52,7 @@ See [document management](docs/DOCUMENT_MANAGEMENT.md), [document API](docs/DOCU
 ## Fact management work in progress
 
 See [fact management](docs/FACT_MANAGEMENT.md), [fact API](docs/FACT_API.md), and [revision workflow](docs/REVISION_WORKFLOW.md). The implemented path is limited to explicitly enabled fictional training fields and manual candidates; the rule engine and evidence confirmation are not implemented.
+
+## Rule and evaluation work in progress
+
+See [rule engine](docs/RULE_ENGINE.md) and [training scenarios](docs/TRAINING_SCENARIOS.md). Synthetic preview output is not an authoritative decision and cannot authorize drafts.

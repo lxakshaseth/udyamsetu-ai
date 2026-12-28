@@ -29,5 +29,6 @@ describe('case integration',()=>{
   const result=await service.compare(owner,id(50),1,2); expect(result.retainedEvidence).toEqual(['D1','C1']); expect(result.newlyMissing).toEqual(['D2','L1']); expect(result.routeChange).toEqual({from:'A',to:'B'}); expect(result.changedFacts).toContainEqual({field:'activeSites',previousValue:1,currentValue:2});
   await expect(service.get({...owner,id:id(2)},id(50))).rejects.toMatchObject({status:404});
  });
- it('returns null progress when no requirement results are available',async()=>{ const p=await service.progress(owner,id(50)); expect(p.progressPercentage).toBeNull(); expect(p.readiness).toBe('BLOCKED'); });
+ it('withholds a stored READY status when the decision is unverified',async()=>{const c=await db.case.create({data:{ownerId:owner.id,journeyId:id(10),activeRulesetId:id(30),caseReference:`UNVERIFIED-${randomUUID()}`,title:'Unverified',language:'en',status:'READY'}});await db.caseVersion.create({data:{caseId:c.id,revision:0,rulesetId:id(30),actorId:owner.id,confirmedFacts:{},evidenceSnapshot:[],changeReason:'Synthetic',changeSummary:{}}});const result=await service.get(owner,c.id);expect(result.status).toBeNull();expect(result.decision).toBeNull();expect(result.evaluationStatus).toBe('UNAVAILABLE');});
+ it('returns null progress when no requirement results are available',async()=>{ const p=await service.progress(owner,id(50)); expect(p.progressPercentage).toBeNull(); expect(p.readiness).toBeNull(); expect(p.evaluationStatus).toBe('UNAVAILABLE'); });
 });

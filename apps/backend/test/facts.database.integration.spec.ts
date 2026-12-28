@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient, UserRole, UserStatus, FactStatus, FactOrigin, EvidenceStatus, DocumentStatus, ReadinessStatus, ExportType } from '@prisma/client';
+import { DecisionAvailabilityService } from '../src/modules/evaluations/services/decision-availability.service';
 import { FactsService } from '../src/modules/facts/facts.service';
 import { FactFieldRegistry } from '../src/modules/facts/registry/fact-field.registry';
 import type { PrismaService } from '../src/infrastructure/database/prisma.service';
 const url=process.env.TEST_DATABASE_URL;if(!url) throw new Error('TEST_DATABASE_URL must point to an isolated database');
-const db=new PrismaClient({datasources:{db:{url}}}); const service=new FactsService(db as unknown as PrismaService,new FactFieldRegistry());
+const db=new PrismaClient({datasources:{db:{url}}}); const service=new FactsService(db as unknown as PrismaService,new FactFieldRegistry()); const availability=new DecisionAvailabilityService(db as unknown as PrismaService);
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const owner={id:id(1),authUserId:id(101),fullName:'Fictional',email:null,preferredLanguage:'en',role:UserRole.OWNER,status:UserStatus.ACTIVE,sessionId:id(1000)};
 let caseId:string,draftId:string;
@@ -27,7 +28,7 @@ describe('transactional training fact workflow',()=>{
   const batch={expectedRevision:1,actions:[{action:'CORRECT' as const,candidateId:cid,value:2,unit:'sites',reason:'Corrected count'}]};const batchKey=randomUUID();
   const result=await service.batch(owner,caseId,batch,batchKey,'batch');expect(result).toMatchObject({revision:2,changed:true,evaluation:'PENDING'});expect(await service.batch(owner,caseId,batch,batchKey,'replay')).toEqual(result);await expect(service.batch(owner,caseId,{...batch,actions:[{...batch.actions[0],reason:'Different reason'}]},batchKey,'changed')).rejects.toMatchObject({status:409});
   const old=await db.caseVersion.findUniqueOrThrow({where:{caseId_revision:{caseId,revision:1}}});const current=await db.caseVersion.findUniqueOrThrow({where:{caseId_revision:{caseId,revision:2}}}); expect(old.confirmedFacts).toEqual({active_sites:1,designated_contact:true});expect(current.confirmedFacts).toEqual({active_sites:2,designated_contact:true});expect(current.evidenceSnapshot).toEqual(['D1','C1']);
-  expect((await db.evidence.findMany({where:{caseId,status:EvidenceStatus.ACCEPTED}})).map(e=>e.requirementCode).sort()).toEqual(['C1','D1']);expect((await db.export.findUniqueOrThrow({where:{id:draftId}})).supersededAt).not.toBeNull(); expect(await db.evaluation.count({where:{caseId,revision:2}})).toBe(0); expect(await db.job.count({where:{caseId,type:'EVALUATION',inputRevision:2,status:'PENDING'}})).toBe(1);
+  expect((await db.evidence.findMany({where:{caseId,status:EvidenceStatus.ACCEPTED}})).map(e=>e.requirementCode).sort()).toEqual(['C1','D1']);expect((await db.export.findUniqueOrThrow({where:{id:draftId}})).supersededAt).not.toBeNull(); expect(await db.evaluation.count({where:{caseId,revision:2}})).toBe(0); expect(await db.job.count({where:{caseId,type:'EVALUATION',inputRevision:2,status:'PENDING'}})).toBe(1); expect(await availability.get(owner,caseId)).toMatchObject({evaluationStatus:'PENDING',ready:null,route:null});
   await expect(service.batch(owner,caseId,{expectedRevision:1,actions:[{action:'CONFIRM',candidateId:cid}]},randomUUID(),'stale')).rejects.toMatchObject({status:409});
  });
  it('rejects a candidate without creating a business revision',async()=>{const proposed=await service.propose(owner,caseId,{field:'employee_count',value:0,expectedRevision:2},randomUUID(),'proposal'); const cid=candidateId(proposed);const result=await service.batch(owner,caseId,{expectedRevision:2,actions:[{action:'REJECT',candidateId:cid,reason:'Incorrect'}]},randomUUID(),'reject');expect(result).toMatchObject({revision:2,changed:false});expect(await db.caseVersion.count({where:{caseId}})).toBe(3);await expect(service.batch(owner,caseId,{expectedRevision:2,actions:[{action:'REJECT',candidateId:cid}]},randomUUID(),'again')).rejects.toMatchObject({status:409});});

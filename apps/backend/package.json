@@ -23,7 +23,10 @@
     "db:status": "prisma migrate status",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "test:db": "jest --runInBand --testPathPattern=database.integration"
+    "test:db": "jest --runInBand --testPathPattern=database.integration",
+    "test:rules": "jest --runInBand --testPathPattern=predicate.spec",
+    "test:training": "jest --runInBand --testPathPattern=training-preview.spec",
+    "benchmark:rules": "tsx scripts/benchmark-rules.ts"
   },
   "keywords": [],
   "author": "",

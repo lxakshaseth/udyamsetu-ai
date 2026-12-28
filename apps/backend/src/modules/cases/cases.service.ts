@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, RuleSetStatus, CaseStatus, UserRole, ApplicabilityStatus, FulfillmentStatus } from '@prisma/client';
+import { Prisma, RuleSetStatus, CaseStatus, UserRole } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { ApplicationException, ErrorCode } from '../../common/http';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -17,12 +17,12 @@ export class CasesService {
    return {...base,OR:[]};
  }
  async get(user:AuthenticatedUser,id:string) {
-   const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{...caseSelect,activeRulesetId:true,caseVersion_caseId:{where:{revision:{gte:0}},select:{revision:true,confirmedFacts:true,evidenceSnapshot:true},orderBy:{revision:'desc'},take:1},evaluation_caseId:{select:{revision:true,rulesetId:true,route:true,readinessStatus:true,isReady:true,missingRequirements:true,conflicts:true},orderBy:{evaluatedAt:'desc'}}}});
+   const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{...caseSelect,caseVersion_caseId:{where:{revision:{gte:0}},select:{revision:true,confirmedFacts:true,evidenceSnapshot:true},orderBy:{revision:'desc'},take:1}}});
    if(!item) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
-   const {caseVersion_caseId,evaluation_caseId,activeRulesetId,...data}=item; const snapshot=caseVersion_caseId.find(v=>v.revision===item.currentRevision); if(!snapshot) throw new ApplicationException(503,ErrorCode.DATABASE_UNAVAILABLE,'Case snapshot unavailable'); const valid=evaluation_caseId.find(e=>e.revision===item.currentRevision && e.rulesetId===activeRulesetId);
-   return {...data,confirmedFacts:snapshot?.confirmedFacts ?? {},evidenceSnapshot:snapshot?.evidenceSnapshot ?? [],decision:valid ? {route:valid.route,readiness:valid.readinessStatus,ready:valid.isReady}:null,missingRequirements:valid?.missingRequirements ?? [],conflicts:valid?.conflicts ?? []};
+   const {caseVersion_caseId,...data}=item; const snapshot=caseVersion_caseId.find(v=>v.revision===item.currentRevision); if(!snapshot) throw new ApplicationException(503,ErrorCode.DATABASE_UNAVAILABLE,'Case snapshot unavailable');
+   return {...data,status:data.status===CaseStatus.READY?null:data.status,confirmedFacts:snapshot.confirmedFacts,evidenceSnapshot:snapshot.evidenceSnapshot,evaluationStatus:'UNAVAILABLE',decision:null,missingRequirements:[],conflicts:[]};
  }
- async list(user:AuthenticatedUser,page:number,limit:number) { return this.prisma.case.findMany({where:this.scope(user),select:caseSelect,orderBy:[{lastActivityAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit}); }
+ async list(user:AuthenticatedUser,page:number,limit:number) { const rows=await this.prisma.case.findMany({where:this.scope(user),select:caseSelect,orderBy:[{lastActivityAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit}); return rows.map(row=>({...row,status:row.status===CaseStatus.READY?null:row.status,evaluationStatus:'UNAVAILABLE'})); }
  async revision(user:AuthenticatedUser,id:string,revision:number) {
    const item=await this.prisma.caseVersion.findFirst({where:{caseId:id,revision,caseIdRelation:this.scope(user)},select:{revision:true,confirmedFacts:true,evidenceSnapshot:true,changeSummary:true,changeReason:true,createdAt:true,rulesetIdRelation:{select:{version:true}}}});
    if(!item) throw new ApplicationException(404,ErrorCode.RESOURCE_NOT_FOUND,'Revision not found'); return item;
@@ -46,11 +46,8 @@ export class CasesService {
    return {fromRevision:from,toRevision:to,changedFacts,retainedEvidence:ae.filter(x=>be.includes(x)),addedEvidence:be.filter(x=>!ae.includes(x)),removedEvidence:ae.filter(x=>!be.includes(x)),newlyMissing:newMissing.filter(x=>!oldMissing.includes(x)),routeChange:{from:old?.route ?? null,to:next?.route ?? null},readinessChange:{from:old?.readinessStatus ?? null,to:next?.readinessStatus ?? null},rulesetChanged:a.rulesetId!==b.rulesetId};
  }
  async progress(user:AuthenticatedUser,id:string) {
-   const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{currentRevision:true,activeRulesetId:true}}); if(!item) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
-   const evaluation=await this.prisma.evaluation.findFirst({where:{caseId:id,revision:item.currentRevision,rulesetId:item.activeRulesetId,caseIdRelation:this.scope(user)},select:{readinessStatus:true,isReady:true,requirementResult_evaluationId:{select:{applicability:true,fulfillment:true}}}});
-   if(!evaluation) return {revision:item.currentRevision,progressPercentage:null,readiness:null,ready:null};
-   const applicable=evaluation.requirementResult_evaluationId.filter(r=>r.applicability===ApplicabilityStatus.APPLICABLE); const count=(s:FulfillmentStatus)=>applicable.filter(r=>r.fulfillment===s).length;
-   return {revision:item.currentRevision,totalApplicableRequirements:applicable.length,satisfiedRequirements:count(FulfillmentStatus.SATISFIED),missingRequirements:count(FulfillmentStatus.MISSING),failedRequirements:count(FulfillmentStatus.FAILED),conflictingRequirements:count(FulfillmentStatus.CONFLICTING),unknownRequirements:count(FulfillmentStatus.UNKNOWN),unknownApplicability:evaluation.requirementResult_evaluationId.filter(r=>r.applicability===ApplicabilityStatus.UNKNOWN).length,progressPercentage:applicable.length ? count(FulfillmentStatus.SATISFIED)/applicable.length*100 : null,readiness:evaluation.readinessStatus,ready:evaluation.isReady};
+   const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{currentRevision:true}}); if(!item) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
+   return {revision:item.currentRevision,evaluationStatus:'UNAVAILABLE',progressPercentage:null,readiness:null,ready:null};
  }
 
  async create(actorId:string,dto:CreateCaseDto,key:string | undefined,requestId:string) {
