@@ -6,13 +6,21 @@ No real export generation or download endpoint exists. No export records, jobs, 
 
 ## Fictional offline samples
 
-Run from `apps/backend` on a machine with a locally installed Chrome or Chromium:
+Install the development dependencies and Playwright Chromium from `apps/backend`:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run reports:sample
+```
+
+Alternatively, set `CHROMIUM_EXECUTABLE_PATH` to an existing compatible local Chromium or Chrome executable. On Windows PowerShell, for example:
 
 ```powershell
 $env:CHROMIUM_EXECUTABLE_PATH='C:/Program Files/Google/Chrome/Application/chrome.exe'
 npm run reports:sample
 ```
 
-The script creates a new directory under ignored `output/reports/`, prints its path, and writes English, Hindi and Marathi HTML, JSON and PDF illustrations based exclusively on hard-coded fictional data. It accepts no case data. A local browser profile is created temporarily. The sample HTML has a restrictive CSP and no external resources. PDF generation uses the local browser, not an external rendering service. Font selection uses system fonts; fonts are not bundled or verified across platforms. Chrome/Chromium is not installed by this project. The illustrative single-page labels are not a production watermark system. Do not adapt this sample renderer for private data: browser isolation, resource enforcement, production templates, verified fonts, limits and lifecycle handling remain unimplemented.
+The script creates a new directory under ignored `artifacts/sample-reports/` and prints its path. It writes fixed fictional HTML, JSON and PDF examples for English, Hindi and Marathi readiness illustrations, a decision pack, evidence checklist, mock application layout, unsent clarification note, and revision comparison. They are not saved case evaluations; the mock layout does not authorize or generate an actual draft. The script accepts no case data. It uses Playwright with a sandboxed browser, a separate context for each document, scripts disabled, and request interception that aborts network requests. It waits for local fonts before rendering. The current templates use system fonts and are not verified across platforms; licensed fonts are not yet bundled. These controls have not been security-reviewed for private data.
 
-On this Windows machine, each of the three resulting PDFs was rendered to a PNG and visually inspected. The labels and Devanagari text were visible, but no full linguistic, font portability, multipage, or accessibility review was performed. `npm run test:reports` tests sample content; it does not establish PDF security or production readiness.
+All eight sample PDFs were generated on Windows with local Chrome, checked with `pdfinfo`, and rendered to images for visual inspection. Each contained one page; the training label and mock-layout watermark were visible, and Devanagari text appeared legible. This is not a full linguistic, font portability, multipage, accessibility, or production watermark review. `npm run test:reports` tests sample content and availability behavior; it does not establish PDF security or production readiness.

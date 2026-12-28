@@ -10,3 +10,6 @@ coverage/
 
 # Generated fictional report samples; do not commit generated report files.
 output/reports/
+
+# Generated fictional report artifacts.
+artifacts/sample-reports/

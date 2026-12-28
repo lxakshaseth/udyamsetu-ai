@@ -1,0 +1,20 @@
+/** Fixed fictional examples only. Never use these as case data or draft authorization. */
+export type IllustrationKind='DECISION_PACK'|'DOCUMENT_CHECKLIST'|'MOCK_APPLICATION'|'CLARIFICATION_NOTE'|'REVISION_COMPARISON';
+const examples:Record<IllustrationKind,{title:string;revision:string;sections:{title:string;body:string}[]}>={
+ DECISION_PACK:{title:'Illustrative decision pack',revision:'2',sections:[{title:'Example decision',body:'Illustrative scenario only: readiness blocked. No actual evaluation is attached.'},{title:'Example information',body:'Two active sites; designated contact: yes. Fictional information for layout demonstration.'},{title:'Example evidence',body:'D1 and C1: illustrative references. D2 and L1: illustrative missing requirements.'},{title:'Next steps',body:'Review the fictional site information and identify supporting documents.'}]},
+ DOCUMENT_CHECKLIST:{title:'Illustrative evidence checklist',revision:'2',sections:[{title:'Example items',body:'D1 - example retained; C1 - example retained; D2 - example missing; L1 - example missing.'},{title:'Reminder',body:'These labels do not represent an actual case or verified requirements.'}]},
+ MOCK_APPLICATION:{title:'Mock application layout',revision:'3',sections:[{title:'Illustrative business details',body:'Fictional sample only. Business name and official identifiers are intentionally omitted.'},{title:'Attachments',body:'No actual documents are attached.'},{title:'Authorization',body:'This sample is not a generated draft and does not demonstrate eligibility.'}]},
+ CLARIFICATION_NOTE:{title:'Unsent clarification note',revision:'2',sections:[{title:'Illustrative question',body:'Please clarify whether the fictional kiosk is considered an active site.'},{title:'Delivery status',body:'UNSENT. This sample has not been sent to any authority.'}]},
+ REVISION_COMPARISON:{title:'Illustrative revision comparison',revision:'1 to 2',sections:[{title:'Example change',body:'A fictional site count changes from one to two.'},{title:'Example consequence',body:'The example lists D2 and L1 as missing; D1 and C1 remain illustrative references.'}]},
+};
+const htmlEscape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
+export function illustrationData(kind:IllustrationKind) {
+ if(!Object.hasOwn(examples,kind)) throw new Error('Unsupported illustration');
+ return {schemaVersion:'1.0',sample:true,reference:'F1-SAMPLE',kind,...examples[kind],evaluationId:null};
+}
+export function renderIllustration(kind:IllustrationKind) {
+ const data=illustrationData(kind);
+ const sections=data.sections.map(s=>`<section><h2>${htmlEscape(s.title)}</h2><p>${htmlEscape(s.body)}</p></section>`).join('');
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${htmlEscape(data.title)}</title><style>
+ @page{size:A4;margin:20mm 18mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.5;color:#0f172a}header{border-bottom:3px solid #0f766e;padding-bottom:12px}small{color:#0f766e;font-weight:bold;letter-spacing:.08em}h1{font-size:25pt;margin:8px 0}h2{font-size:14pt;color:#0f766e;margin:0 0 6px}section{padding:13px 15px;background:#f1f7f5;margin:12px 0;break-inside:avoid}p{margin:0}.label{border:2px solid #b45309;color:#923c18;font-weight:bold;padding:10px;margin:20px 0}.watermark{position:fixed;top:45%;left:5%;right:5%;text-align:center;transform:rotate(-25deg);font-size:38pt;color:rgba(185,28,28,.16);font-weight:bold;z-index:5;pointer-events:none}footer{margin-top:30px;border-top:1px solid #cbd5e1;padding-top:10px;font-size:9pt;color:#475569}</style></head><body>${kind==='MOCK_APPLICATION'?'<div class="watermark">TRAINING SAMPLE</div>':''}<header><small>UDYAMSETU AI</small><h1>${htmlEscape(data.title)}</h1><div>F1-SAMPLE · Revision ${htmlEscape(data.revision)}</div></header><div class="label">FICTIONAL TRAINING SAMPLE - NOT AN APPLICATION OR APPROVAL</div>${sections}<footer>Illustration only · No saved evaluation · No official filing</footer></body></html>`;
+}
