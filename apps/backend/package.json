@@ -26,7 +26,9 @@
     "test:db": "jest --runInBand --testPathPattern=database.integration",
     "test:rules": "jest --runInBand --testPathPattern=predicate.spec",
     "test:training": "jest --runInBand --testPathPattern=training-preview.spec",
-    "benchmark:rules": "tsx scripts/benchmark-rules.ts"
+    "benchmark:rules": "tsx scripts/benchmark-rules.ts",
+    "reports:sample": "tsx scripts/reports-sample.ts",
+    "test:reports": "jest --runInBand --testPathPattern=modules/reports"
   },
   "keywords": [],
   "author": "",

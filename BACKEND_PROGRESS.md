@@ -66,3 +66,9 @@ Part 08 remains incomplete: authoritative snapshot/evidence evaluation, verified
 ## Part 09: AI integration (incomplete)
 
 Added a disabled-by-default internal facts HTTP adapter with bounded retries, deadline, concurrency, process-local circuit breaker and conservative contract validation. No route or worker calls it. No FastAPI service or provider has been verified. Speech/document processing, private storage, authorization and stale-result checks, usage accounting, provider policies and worker lifecycle remain pending; see `apps/backend/docs/AI_INTEGRATION.md`. Authentication and authoritative rule evaluation remain incomplete as noted above. Do not process real user data through this adapter yet.
+
+## Part 10: report generation (incomplete)
+
+Added an authenticated, owner-scoped decision-pack availability endpoint that reuses the existing fail-closed decision availability service. It returns no decision or exports and never authorizes drafts. Added a separate offline, hard-coded fictional sample generator for English, Hindi and Marathi HTML, JSON and PDF; it is not a production renderer or connected to cases. Sample PDFs were generated with local Chrome and their first pages visually inspected; no live AI, storage or outside data was used. See `apps/backend/docs/REPORT_GENERATION.md`.
+
+There are no real report or export generation/download APIs, no authoritative evaluation, draft authorization, private report storage, job workers, QR, full template/font system, export lifecycle or migration. Existing authentication and CSRF remain incomplete. Do not treat this as completion of Part 10 or readiness for Part 11.

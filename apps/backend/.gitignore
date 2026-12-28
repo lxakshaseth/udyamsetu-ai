@@ -7,3 +7,6 @@ coverage/
 
 .local-pg/
 .local-pg.log
+
+# Generated fictional report samples; do not commit generated report files.
+output/reports/
