@@ -676,6 +676,9 @@ model Escalation {
   evaluationId              String?          @map("evaluation_id") @db.Uuid
   raisedById                String           @map("raised_by_id") @db.Uuid
   assignmentId              String?          @map("assignment_id") @db.Uuid
+  sourceRevision            Int?             @map("source_revision")
+  category                  String?
+  issueHash                 String?          @map("issue_hash")
   question                  String
   reason                    String
   status                    EscalationStatus @default(OPEN)
