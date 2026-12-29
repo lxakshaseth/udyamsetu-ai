@@ -4,7 +4,7 @@ This NestJS foundation supports an application preparation platform. Its busines
 
 ## Setup
 
-Requires Node.js 24 LTS and npm. From PowerShell or a Linux shell, change to `apps/backend` and run `npm ci`. In PowerShell, run `Copy-Item .env.example .env` (Linux: `cp .env.example .env`). Edit `.env` as needed. Database, Supabase and AI credentials are optional and unused in this part. Never commit credentials. Set `SWAGGER_ENABLED=false` in production unless public documentation is explicitly intended.
+Requires Node.js 24 LTS and npm. From PowerShell or a Linux shell, change to `apps/backend` and run `npm ci`. In PowerShell, run `Copy-Item .env.example .env` (Linux: `cp .env.example .env`). Edit `.env` as needed. Database configuration is required for readiness and database operations. Supabase configuration is optional, but authentication session issuance is not implemented. AI connectivity is optional and disabled by default. Never commit credentials. Set `SWAGGER_ENABLED=false` in production unless public documentation is explicitly intended.
 
 Run `npm run start:dev`, or `npm run build` then `npm run start:prod`. The default port is 4000. Set `CORS_ORIGINS` to a comma-separated list of exact allowed HTTP origins. The server validates environment configuration at startup. JSON and URL-encoded bodies are limited to 1 MB; `MAX_FILE_SIZE_MB` is reserved for future upload implementation.
 
@@ -15,7 +15,7 @@ Run `npm run start:dev`, or `npm run build` then `npm run start:prod`. The defau
 - `GET /v1/health/ready` readiness of implemented dependencies
 - `/docs` Swagger UI and `/docs-json` OpenAPI JSON when enabled
 
-Readiness checks PostgreSQL and returns 503 when it is unconfigured or unreachable. Future database, Supabase Auth/Storage, and FastAPI clients belong behind backend modules; the AI service must not write business records or make final compliance decisions.
+Readiness checks PostgreSQL and returns 503 when it is unconfigured or unreachable. The internal FastAPI adapter is disabled by default and has no worker. Supabase Storage is not implemented; AI must not write business records or make final compliance decisions.
 
 ## Conventions and security
 
@@ -27,7 +27,7 @@ Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test`, and `n
 
 ## Layout and scope
 
-`src/config` validates settings; `src/common` contains HTTP conventions; `src/modules/health` implements health checks. Empty feature and infrastructure directories and `prisma` reserve space for future work. Prisma schema and database integration are present; authentication and business APIs remain future work.
+`src/config` validates settings; `src/common` contains HTTP conventions; `src/modules` contains the partially implemented business APIs. Prisma schema and migrations are present. Session issuance, processing workers, authoritative evaluation and private storage remain incomplete.
 
 ## Database integration (Part 02 in progress)
 
@@ -51,8 +51,12 @@ See [document management](docs/DOCUMENT_MANAGEMENT.md), [document API](docs/DOCU
 
 ## Fact management work in progress
 
-See [fact management](docs/FACT_MANAGEMENT.md), [fact API](docs/FACT_API.md), and [revision workflow](docs/REVISION_WORKFLOW.md). The implemented path is limited to explicitly enabled fictional training fields and manual candidates; the rule engine and evidence confirmation are not implemented.
+See [fact management](docs/FACT_MANAGEMENT.md), [fact API](docs/FACT_API.md), and [revision workflow](docs/REVISION_WORKFLOW.md). The implemented path is limited to explicitly enabled fictional training fields and manual candidates; authoritative evaluation and evidence confirmation are not implemented.
 
 ## Rule and evaluation work in progress
 
 See [rule engine](docs/RULE_ENGINE.md) and [training scenarios](docs/TRAINING_SCENARIOS.md). Synthetic preview output is not an authoritative decision and cannot authorize drafts.
+
+## Integration status
+
+See [API inventory](docs/API_INVENTORY.md), [final integration report](docs/BACKEND_FINAL_REPORT.md), [AI integration](docs/AI_INTEGRATION.md), [report samples](docs/REPORT_GENERATION.md), and [review intake](docs/HUMAN_REVIEW.md). Run `npm run openapi:generate` to regenerate the checked-in OpenAPI document from the application. The AI status endpoint requires authentication and reports configuration, not connectivity. Readiness uses a bounded database probe; see `DATABASE_HEALTH_TIMEOUT_MS`.

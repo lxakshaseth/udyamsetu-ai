@@ -29,7 +29,8 @@
     "benchmark:rules": "tsx scripts/benchmark-rules.ts",
     "reports:sample": "tsx scripts/reports-sample.ts",
     "test:reports": "jest --runInBand --testPathPattern=modules/reports",
-    "test:reviews": "jest --runInBand --testPathPattern=reviews.database.integration"
+    "test:reviews": "jest --runInBand --testPathPattern=reviews.database.integration",
+    "openapi:generate": "npm run build && tsx scripts/generate-openapi.ts"
   },
   "keywords": [],
   "author": "",
