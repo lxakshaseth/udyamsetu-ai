@@ -10,7 +10,7 @@ describe('authorization policy', () => {
  const policy=new CaseAccessPolicy(prisma);
  beforeEach(() => { jest.resetAllMocks(); });
  it('checks owner identity and never permits reviewer actions for owners', async () => { findCase.mockResolvedValue({id:'case'}); expect(await policy.permits(user(UserRole.OWNER),'case','read')).toBe(true); expect(findCase.mock.calls[0][0].where.ownerId).toBe('user'); expect(await policy.permits(user(UserRole.OWNER),'case','review')).toBe(false); });
- it('checks active assignments and does not grant owner writes', async () => { findAssignment.mockResolvedValue(null); const now=new Date(); expect(await policy.permits(user(UserRole.REVIEWER),'case','read',now)).toBe(false); expect(findAssignment.mock.calls[0][0].where).toMatchObject({reviewerId:'user',revokedAt:null,validFrom:{lte:now}}); expect(await policy.permits(user(UserRole.REVIEWER),'case','owner-write')).toBe(false); });
+ it('denies reviewer access until issue-specific authorization exists', async () => { findAssignment.mockResolvedValue({id:'assignment'}); expect(await policy.permits(user(UserRole.REVIEWER),'case','read')).toBe(false); expect(await policy.permits(user(UserRole.REVIEWER),'case','review')).toBe(false); expect(await policy.permits(user(UserRole.REVIEWER),'case','owner-write')).toBe(false); expect(findAssignment).not.toHaveBeenCalled(); });
  it('denies rule maintainers access to private cases', async () => { expect(await policy.permits(user(UserRole.RULE_MAINTAINER),'case','read')).toBe(false); expect(findCase).not.toHaveBeenCalled(); });
 });
 describe('authentication configuration', () => {

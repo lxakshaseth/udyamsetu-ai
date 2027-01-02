@@ -1,0 +1,5 @@
+# Configuration
+
+Copy `.env.example` to `.env` only if `.env` does not exist. Settings load this service's `.env` by absolute service-relative path, then process environment variables override it. No backend `.env` is loaded. `APP_ENV` is development, test, staging, or production. Production forbids debug and disables docs by default; explicitly enabling docs in production exposes documentation and requires separate network controls. Provider secrets use `SecretStr` and are optional. Capability flags do not activate inference and never make it available.
+
+`DATABASE_URL` and Supabase administrative credentials are neither required nor used. `MAX_REQUEST_SIZE_MB` bounds declared and consumed body bytes; `REQUEST_TIMEOUT_SECONDS` bounds the current monotonic operation budget and configures the shared outbound HTTP client. `MAX_CONCURRENT_REQUESTS` controls its pool and the per-process validated-operation semaphore; it does not bound request parsing or cross-process concurrency. `TEMP_DIRECTORY` names a local root whose per-instance subdirectory is removed on shutdown. No user documents are stored in this phase.

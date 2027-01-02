@@ -1,6 +1,6 @@
 # API inventory
 
-Generated from the NestJS OpenAPI document in test configuration. 32 operations are registered.
+Generated from the NestJS OpenAPI document in test configuration. 33 operations are registered.
 
 Public routes: the three health endpoints. All other routes require an authenticated session; roles and resource scopes are enforced by the application and are not fully expressed in OpenAPI. Mutating cookie requests remain blocked by the unfinished CSRF protocol. Authentication cannot currently issue sessions. See module documentation for exact limitations.
 
@@ -25,8 +25,9 @@ Public routes: the three health endpoints. All other routes require an authentic
 | GET | /v1/cases/{caseId}/reviews | reviews | List owner review requests |
 | POST | /v1/cases/{caseId}/reviews | reviews | Record an owner review request; reviewer processing is unavailable |
 | GET | /v1/cases/{caseId}/turns | conversations |  |
-| POST | /v1/cases/{caseId}/turns | conversations | Queue a text message; AI processing is disabled |
+| POST | /v1/cases/{caseId}/turns | conversations | Queue a text message for configured processing |
 | GET | /v1/cases/{caseId}/turns/{turnId} | conversations |  |
+| GET | /v1/cases/{caseId}/turns/{turnId}/recommendation | conversations | Get a reviewed training conversation recommendation |
 | GET | /v1/cases/{id} | cases |  |
 | GET | /v1/cases/{id}/compare | cases |  |
 | GET | /v1/cases/{id}/history | cases |  |

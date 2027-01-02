@@ -1,3 +1,5 @@
-# Authorization policies
+# Role and case access
 
-Authentication and role guards are registered globally. The reusable case access policy permits owners to read or perform owner actions on their own non-deleted cases. It permits reviewers to read or review only while a matching non-revoked assignment is within its validity window. Rule maintainers are denied private case access. This policy is not yet wired to business endpoints, because no case endpoints exist. Nested-resource policies and privileged role provisioning remain unimplemented. Roles and account status come from application records, not JWT user metadata.
+Authentication and role guards are globally registered. The current owner scope permits access to the owner's non-deleted case; private document and case queries independently apply that scope. Reviewer case access is disabled until issue-specific assignment scope and relevance are implemented. A case-level assignment does not grant access to case snapshots, history, conversations, jobs, evidence or documents. Rule maintainers cannot access private cases. Roles and account status come from local user records after token verification.
+
+Session issuance and a complete CSRF protocol are not implemented. These guards and scopes need authenticated end-to-end and production security review before deployment.

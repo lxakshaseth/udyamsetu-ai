@@ -650,7 +650,7 @@
             "bearer": []
           }
         ],
-        "summary": "Queue a text message; AI processing is disabled",
+        "summary": "Queue a text message for configured processing",
         "tags": [
           "conversations"
         ]
@@ -685,6 +685,51 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/v1/cases/{caseId}/turns/{turnId}/recommendation": {
+      "get": {
+        "operationId": "ConversationsController_recommendation",
+        "parameters": [
+          {
+            "name": "caseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "turnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a reviewed training conversation recommendation",
         "tags": [
           "conversations"
         ]

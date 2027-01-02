@@ -1,0 +1,66 @@
+{
+  "runId": "a5a8e1ce-4872-45ad-8d8f-6926ea6fb332",
+  "startedAt": "2027-01-01T16:57:59.514271+00:00",
+  "completedAt": "2027-01-01T16:57:59.531447+00:00",
+  "method": "PRECOMPUTED_PREDICTIONS",
+  "reports": [
+    {
+      "module": "OCR",
+      "status": "PARTIAL",
+      "mode": "MOCK",
+      "sample_count": 2,
+      "dataset_id": "synthetic-ocr-smoke",
+      "dataset_version": "1",
+      "dataset_sha256": "3883375cbfee460aaad610ad3018890c9cce563befa8001fd870cd659ffbca69",
+      "prediction_sha256": "35d7ca227087cbf4af9e3e00c230c8712b0a45b2045e3fef955c4c734fe67b5c",
+      "data_origin": "SYNTHETIC",
+      "model_provider": null,
+      "model_alias": null,
+      "model_revision": null,
+      "prompt_version": null,
+      "processing_version": null,
+      "metrics": {
+        "wer": {
+          "value": 0.125,
+          "unit": "ratio",
+          "numerator": 1,
+          "denominator": 8,
+          "reason": null
+        },
+        "cer": {
+          "value": 0.020833333333333332,
+          "unit": "ratio",
+          "numerator": 1,
+          "denominator": 48,
+          "reason": null
+        },
+        "classification_accuracy": {
+          "value": 0.5,
+          "unit": "ratio",
+          "numerator": 1,
+          "denominator": 2,
+          "reason": null
+        },
+        "average_latency_ms": {
+          "value": null,
+          "unit": "milliseconds",
+          "numerator": null,
+          "denominator": null,
+          "reason": "No measured latency supplied."
+        },
+        "p95_latency_ms": {
+          "value": null,
+          "unit": "milliseconds",
+          "numerator": null,
+          "denominator": null,
+          "reason": "No measured latency supplied."
+        }
+      },
+      "reason": null,
+      "limitations": [
+        "Predictions and latency are supplied by the dataset; no model is invoked.",
+        "No quality thresholds or field, privacy, or grounding metrics were evaluated."
+      ]
+    }
+  ]
+}
