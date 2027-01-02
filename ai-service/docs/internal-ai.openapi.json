@@ -1,0 +1,3347 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UdyamSetu AI Service",
+    "description": "Private AI processing service for multilingual MSME application preparation.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Live",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/asr": {
+      "post": {
+        "tags": [
+          "Speech Recognition"
+        ],
+        "summary": "Transcribe an authorized audio reference using the configured local provider",
+        "operationId": "asr_internal_asr_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/facts": {
+      "post": {
+        "tags": [
+          "Fact Extraction"
+        ],
+        "summary": "Extract supported facts when explicitly enabled",
+        "operationId": "facts_internal_facts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalFactsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/facts/extract": {
+      "post": {
+        "tags": [
+          "Fact Extraction"
+        ],
+        "summary": "NestJS compatibility path for supported facts",
+        "operationId": "facts_backend_v1_facts_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/conversation": {
+      "post": {
+        "tags": [
+          "Conversation"
+        ],
+        "summary": "Recommend an authorized conversation action",
+        "operationId": "conversation_internal_conversation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/document": {
+      "post": {
+        "tags": [
+          "Document Intelligence"
+        ],
+        "summary": "Validate a document request; processing is disabled",
+        "operationId": "document_internal_document_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/rank": {
+      "post": {
+        "tags": [
+          "Passage Ranking"
+        ],
+        "summary": "Validate a ranking request; processing is disabled",
+        "operationId": "rank_internal_rank_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/explain": {
+      "post": {
+        "tags": [
+          "Decision Explanation"
+        ],
+        "summary": "Validate an explanation request; processing is disabled",
+        "operationId": "explain_internal_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplanationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/tts": {
+      "post": {
+        "tags": [
+          "Text to Speech"
+        ],
+        "summary": "Validate a TTS request; processing is disabled",
+        "operationId": "tts_internal_tts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TtsResponseMetadata"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capability disabled; no inference performed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AllowedPassage": {
+        "properties": {
+          "passageId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passageid"
+          },
+          "ruleCode": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Rulecode"
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Excerpt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passageId",
+          "ruleCode",
+          "excerpt"
+        ],
+        "title": "AllowedPassage"
+      },
+      "AsrRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "audioReference": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Audioreference"
+          },
+          "languageHints": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "mr"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Languagehints"
+          },
+          "mimeType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "audio/webm",
+                  "audio/wav",
+                  "audio/mpeg",
+                  "audio/mp4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mimetype"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "turnId",
+          "audioReference",
+          "languageHints"
+        ],
+        "title": "AsrRequest"
+      },
+      "AsrResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "transcript": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Transcript"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptSegment"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Segments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "turnId",
+          "transcript",
+          "language",
+          "segments"
+        ],
+        "title": "AsrResponse"
+      },
+      "CandidateFact": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "business_name",
+              "active_sites",
+              "employee_count",
+              "designated_contact"
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "valueType": {
+            "type": "string",
+            "enum": [
+              "STRING",
+              "INTEGER",
+              "NUMBER",
+              "BOOLEAN"
+            ],
+            "title": "Valuetype"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "sourceQuote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcequote"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "valueType"
+        ],
+        "title": "CandidateFact"
+      },
+      "Capabilities": {
+        "properties": {
+          "transcription": {
+            "type": "boolean",
+            "title": "Transcription",
+            "default": false
+          },
+          "factExtraction": {
+            "type": "boolean",
+            "title": "Factextraction",
+            "default": false
+          },
+          "documentProcessing": {
+            "type": "boolean",
+            "title": "Documentprocessing",
+            "default": false
+          },
+          "ranking": {
+            "type": "boolean",
+            "title": "Ranking",
+            "default": false
+          },
+          "explanation": {
+            "type": "boolean",
+            "title": "Explanation",
+            "default": false
+          },
+          "textToSpeech": {
+            "type": "boolean",
+            "title": "Texttospeech",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Capabilities"
+      },
+      "ConversationContext": {
+        "properties": {
+          "confirmedFacts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "object",
+            "title": "Confirmedfacts"
+          },
+          "pendingClarifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Pendingclarifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirmedFacts"
+        ],
+        "title": "ConversationContext"
+      },
+      "ConversationRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "HUMAN_ASSISTANCE",
+              "PAUSE"
+            ],
+            "title": "Signal",
+            "default": "NONE"
+          },
+          "allowedActions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ASK_QUESTION",
+                "REQUEST_CONFIRMATION",
+                "HUMAN_ASSISTANCE",
+                "PAUSE",
+                "NO_ACTION"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Allowedactions"
+          },
+          "confirmedFields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Confirmedfields"
+          },
+          "pendingCandidateFields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Pendingcandidatefields"
+          },
+          "pendingConfirmations": {
+            "items": {
+              "$ref": "#/components/schemas/PendingConfirmation"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Pendingconfirmations"
+          },
+          "unresolvedConflict": {
+            "type": "boolean",
+            "title": "Unresolvedconflict",
+            "default": false
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionCandidate"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "turnId",
+          "language",
+          "allowedActions",
+          "confirmedFields",
+          "pendingCandidateFields",
+          "pendingConfirmations",
+          "questions"
+        ],
+        "title": "ConversationRequest"
+      },
+      "ConversationResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ASK_QUESTION",
+              "REQUEST_CONFIRMATION",
+              "HUMAN_ASSISTANCE",
+              "PAUSE",
+              "NO_ACTION"
+            ],
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "USER_REQUEST",
+              "PENDING_CONFIRMATION",
+              "MULTIPLE_CONFIRMATIONS",
+              "CONFIRMATION_REFERENCE_REQUIRED",
+              "UNRESOLVED_CONFLICT",
+              "MISSING_REQUIRED_FACT",
+              "OPTIONAL_QUESTION",
+              "NO_ELIGIBLE_QUESTION",
+              "ACTION_NOT_AUTHORIZED"
+            ],
+            "title": "Reason"
+          },
+          "questionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          },
+          "targetField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "business_name",
+                  "active_sites",
+                  "employee_count",
+                  "designated_contact"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetfield"
+          },
+          "confirmationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmationid"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "turnId",
+          "inputRevision",
+          "processingVersion",
+          "language",
+          "action",
+          "reason"
+        ],
+        "title": "ConversationResponse"
+      },
+      "DecisionSummary": {
+        "properties": {
+          "route": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "readiness": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "BLOCKED",
+              "INCOMPLETE",
+              "NEEDS_REVIEW"
+            ],
+            "title": "Readiness"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Missing"
+          },
+          "retained": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Retained"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "route",
+          "ready",
+          "readiness",
+          "missing",
+          "retained"
+        ],
+        "title": "DecisionSummary"
+      },
+      "DocumentCandidate": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "business_name",
+              "active_sites",
+              "employee_count",
+              "designated_contact",
+              "site_address"
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "sourcePage": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sourcepage"
+          },
+          "sourceQuote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcequote"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "sourcePage"
+        ],
+        "title": "DocumentCandidate"
+      },
+      "DocumentPage": {
+        "properties": {
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "title": "Text"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "NATIVE_TEXT",
+              "OCR",
+              "HYBRID",
+              "MANUAL"
+            ],
+            "title": "Method"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pageNumber",
+          "text",
+          "method"
+        ],
+        "title": "DocumentPage"
+      },
+      "DocumentRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Documentid"
+          },
+          "documentReference": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Documentreference"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Mimetype"
+          },
+          "documentType": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Documenttype"
+          },
+          "languageHints": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "mr"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Languagehints"
+          },
+          "allowedFields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact",
+                "site_address"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Allowedfields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "documentId",
+          "documentReference",
+          "mimeType",
+          "documentType",
+          "languageHints",
+          "allowedFields"
+        ],
+        "title": "DocumentRequest"
+      },
+      "DocumentResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Documentid"
+          },
+          "extractionMethod": {
+            "type": "string",
+            "enum": [
+              "NATIVE_TEXT",
+              "OCR",
+              "HYBRID",
+              "MANUAL"
+            ],
+            "title": "Extractionmethod"
+          },
+          "pageCount": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Pagecount"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPage"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Pages"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCandidate"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Candidates"
+          },
+          "unreadableFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Unreadablefields"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "documentId",
+          "extractionMethod",
+          "pageCount",
+          "pages",
+          "candidates",
+          "unreadableFields",
+          "warnings"
+        ],
+        "title": "DocumentResponse"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "retryable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryable"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": false
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          },
+          "requestId": {
+            "type": "string",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "title": "Schemaversion",
+            "default": "1.0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "requestId"
+        ],
+        "title": "ErrorEnvelope"
+      },
+      "ExplanationClaim": {
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Claimid"
+          },
+          "referenceIds": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Referenceids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claimId",
+          "referenceIds"
+        ],
+        "title": "ExplanationClaim"
+      },
+      "ExplanationRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Evaluationid"
+          },
+          "outputLanguage": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Outputlanguage"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionSummary"
+          },
+          "allowedFacts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "object",
+            "title": "Allowedfacts"
+          },
+          "allowedPassages": {
+            "items": {
+              "$ref": "#/components/schemas/AllowedPassage"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Allowedpassages"
+          },
+          "allowedNextActions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Allowednextactions"
+          },
+          "providerPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "evaluationId",
+          "outputLanguage",
+          "decision",
+          "allowedFacts",
+          "allowedPassages",
+          "allowedNextActions"
+        ],
+        "title": "ExplanationRequest"
+      },
+      "ExplanationResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Evaluationid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Summary"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ExplanationClaim"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Claims"
+          },
+          "nextAction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextaction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "evaluationId",
+          "language",
+          "summary",
+          "claims"
+        ],
+        "title": "ExplanationResponse"
+      },
+      "FactsRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "transcript": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Transcript"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "allowedFields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Allowedfields"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ConversationContext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "turnId",
+          "transcript",
+          "language",
+          "allowedFields",
+          "context"
+        ],
+        "title": "FactsRequest"
+      },
+      "FactsResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateFact"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Candidates"
+          },
+          "ambiguities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Ambiguities"
+          },
+          "proposedCorrections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Proposedcorrections"
+          },
+          "clarifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Clarifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "turnId",
+          "candidates",
+          "ambiguities",
+          "proposedCorrections",
+          "clarifications"
+        ],
+        "title": "FactsResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "uptimeSeconds": {
+            "type": "integer",
+            "title": "Uptimeseconds"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service",
+          "version",
+          "status",
+          "uptimeSeconds",
+          "timestamp"
+        ],
+        "title": "HealthResponse"
+      },
+      "InternalFactsRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "turnId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Turnid"
+          },
+          "transcript": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Transcript"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "allowedFields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Allowedfields"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ConversationContext"
+          },
+          "providerPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowedUnits": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "business_name",
+                    "active_sites",
+                    "employee_count",
+                    "designated_contact"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowedunits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "processingVersion",
+          "turnId",
+          "transcript",
+          "language",
+          "allowedFields",
+          "context"
+        ],
+        "title": "InternalFactsRequest"
+      },
+      "LiveResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "LiveResponse"
+      },
+      "Passage": {
+        "properties": {
+          "passageId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passageid"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Sourceversion"
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Excerpt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passageId",
+          "sourceVersion",
+          "excerpt"
+        ],
+        "title": "Passage"
+      },
+      "PendingConfirmation": {
+        "properties": {
+          "confirmationId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Confirmationid"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "business_name",
+              "active_sites",
+              "employee_count",
+              "designated_contact"
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirmationId",
+          "caseId",
+          "inputRevision",
+          "field"
+        ],
+        "title": "PendingConfirmation"
+      },
+      "ProviderPolicy": {
+        "properties": {
+          "primaryProvider": {
+            "type": "string",
+            "enum": [
+              "groq",
+              "gemini",
+              "openai",
+              "ollama"
+            ],
+            "title": "Primaryprovider"
+          },
+          "allowedProviders": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "groq",
+                "gemini",
+                "openai",
+                "ollama"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Allowedproviders"
+          },
+          "externalFallbackAllowed": {
+            "type": "boolean",
+            "title": "Externalfallbackallowed",
+            "default": false
+          },
+          "localFallbackAllowed": {
+            "type": "boolean",
+            "title": "Localfallbackallowed",
+            "default": false
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "FACT_EXTRACTION",
+              "PASSAGE_RANKING",
+              "DECISION_EXPLANATION"
+            ],
+            "title": "Operation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "primaryProvider",
+          "allowedProviders",
+          "operation"
+        ],
+        "title": "ProviderPolicy"
+      },
+      "QuestionCandidate": {
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "title": "Questionid"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "business_name",
+              "active_sites",
+              "employee_count",
+              "designated_contact"
+            ],
+            "title": "Field"
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Priority"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "dependencies": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "business_name",
+                "active_sites",
+                "employee_count",
+                "designated_contact"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Dependencies"
+          },
+          "previousAttempts": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Previousattempts",
+            "default": 0
+          },
+          "skipped": {
+            "type": "boolean",
+            "title": "Skipped",
+            "default": false
+          },
+          "wording": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "enum": [
+                "en",
+                "hi",
+                "mr"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 3,
+            "title": "Wording"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "questionId",
+          "field",
+          "priority",
+          "required"
+        ],
+        "title": "QuestionCandidate"
+      },
+      "RankedPassage": {
+        "properties": {
+          "passageId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passageid"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passageId",
+          "score"
+        ],
+        "title": "RankedPassage"
+      },
+      "RankingRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/Passage"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Passages"
+          },
+          "providerPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "question",
+          "language",
+          "passages"
+        ],
+        "title": "RankingRequest"
+      },
+      "RankingResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "rankedPassages": {
+            "items": {
+              "$ref": "#/components/schemas/RankedPassage"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Rankedpassages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "rankedPassages"
+        ],
+        "title": "RankingResponse"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "capabilities"
+        ],
+        "title": "ReadyResponse"
+      },
+      "Region": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "width": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "title": "Region"
+      },
+      "TranscriptSegment": {
+        "properties": {
+          "startMs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Startms"
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Endms"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 50000,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "startMs",
+          "endMs",
+          "text"
+        ],
+        "title": "TranscriptSegment"
+      },
+      "TtsRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operationid"
+          },
+          "deadlineAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadlineat"
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Evaluationid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text"
+          },
+          "voicePreference": {
+            "type": "string",
+            "const": "default",
+            "title": "Voicepreference",
+            "default": "default"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "evaluationId",
+          "language",
+          "text"
+        ],
+        "title": "TtsRequest"
+      },
+      "TtsResponseMetadata": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "caseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caseid"
+          },
+          "inputRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inputrevision"
+          },
+          "processingVersion": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Processingversion",
+            "default": 1
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Evaluationid"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "audio/mpeg",
+              "audio/wav"
+            ],
+            "title": "Contenttype"
+          },
+          "byteLength": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Bytelength"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "schemaVersion",
+          "caseId",
+          "inputRevision",
+          "evaluationId",
+          "contentType",
+          "byteLength"
+        ],
+        "title": "TtsResponseMetadata"
+      }
+    },
+    "securitySchemes": {
+      "ServiceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

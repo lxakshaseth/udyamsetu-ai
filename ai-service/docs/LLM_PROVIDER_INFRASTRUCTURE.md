@@ -1,0 +1,9 @@
+# LLM provider infrastructure (partial)
+
+All providers and HTTP business capabilities are disabled by default. Install the `providers` extra to use the internal adapters. Enable `LLM_ENABLED` and individually enable only authorized providers; supply their model IDs and cloud API keys through the environment. See `.env.example`. Ollama accepts an HTTP loopback origin only; its model must already be installed. No model download is performed.
+
+`LLMOrchestrator` is an internal Python interface, not a public prompt endpoint. Each request requires an operation-specific policy that intersects with the server allowlist. Fallback also requires explicit permission in both the request and server configuration; non-transient errors do not trigger fallback. Fixed prompt IDs, byte-based estimated input limits, strict Pydantic output validation, deadline-aware bounded retries, local concurrency controls and circuit breakers apply. Byte-based estimation is not a tokenizer and cannot guarantee a model context limit. Usage is provider-reported or unknown; cost accounting is not implemented.
+
+The NestJS client does not send the required policy. Internal HTTP operations remain disabled even when providers are configured. Schema-valid output is not necessarily grounded or authorized business data. The adapters are tested with mocked responses, not live providers; compatibility with specific provider models and SDK versions remains unverified. Cloud SDKs buffer responses before local size validation. Circuit breakers and concurrency controls do not coordinate across processes.
+
+References: [Groq structured outputs](https://console.groq.com/docs/structured-outputs), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [Ollama chat](https://docs.ollama.com/api/chat).

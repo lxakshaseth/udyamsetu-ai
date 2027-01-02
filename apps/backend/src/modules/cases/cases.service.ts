@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, RuleSetStatus, CaseStatus, UserRole } from '@prisma/client';
+import { Prisma, RuleSetStatus, CaseStatus } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { ApplicationException, ErrorCode } from '../../common/http';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { privateDocumentCaseScope } from '../../common/utils/private-document-scope';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { CreateCaseDto } from './dto/create-case.dto';
 const caseSelect = {id:true,caseReference:true,title:true,language:true,status:true,currentRevision:true,metadataVersion:true,createdAt:true,journeyIdRelation:{select:{code:true,name:true,isTraining:true}},activeRulesetIdRelation:{select:{version:true}}} satisfies Prisma.CaseSelect;
@@ -10,13 +11,8 @@ const caseSelect = {id:true,caseReference:true,title:true,language:true,status:t
 export class CasesService {
  constructor(private readonly prisma: PrismaService) {}
 
- private scope(user:AuthenticatedUser): Prisma.CaseWhereInput {
-   const base: Prisma.CaseWhereInput={deletedAt:null,status:{not:CaseStatus.DELETION_PENDING}};
-   if(user.role===UserRole.OWNER) return {...base,ownerId:user.id};
-   if(user.role===UserRole.REVIEWER) { const now=new Date(); return {...base,assignment_caseId:{some:{reviewerId:user.id,revokedAt:null,validFrom:{lte:now},OR:[{validUntil:null},{validUntil:{gt:now}}]}}}; }
-   return {...base,OR:[]};
- }
- async get(user:AuthenticatedUser,id:string) {
+ private scope(user:AuthenticatedUser): Prisma.CaseWhereInput { return privateDocumentCaseScope(user); }
+  async get(user:AuthenticatedUser,id:string) {
    const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{...caseSelect,caseVersion_caseId:{where:{revision:{gte:0}},select:{revision:true,confirmedFacts:true,evidenceSnapshot:true},orderBy:{revision:'desc'},take:1}}});
    if(!item) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
    const {caseVersion_caseId,...data}=item; const snapshot=caseVersion_caseId.find(v=>v.revision===item.currentRevision); if(!snapshot) throw new ApplicationException(503,ErrorCode.DATABASE_UNAVAILABLE,'Case snapshot unavailable');
@@ -41,9 +37,9 @@ export class CasesService {
    const changedFacts=[...keys].filter(k=>JSON.stringify(left[k])!==JSON.stringify(right[k])).map(field=>({field,previousValue:left[field] ?? null,currentValue:right[field] ?? null}));
    const texts=(v:Prisma.JsonValue):string[]=>Array.isArray(v)?v.filter((x):x is string=>typeof x==='string'):[];
    const ae=texts(a.evidenceSnapshot),be=texts(b.evidenceSnapshot);
-   const evaluations=await this.prisma.evaluation.findMany({where:{caseId:id,revision:{in:[from,to]},caseIdRelation:this.scope(user)},select:{revision:true,rulesetId:true,route:true,readinessStatus:true,missingRequirements:true}});
-   const old=evaluations.find(e=>e.revision===from && e.rulesetId===a.rulesetId),next=evaluations.find(e=>e.revision===to && e.rulesetId===b.rulesetId); const oldMissing=old?texts(old.missingRequirements):[],newMissing=next?texts(next.missingRequirements):[];
-   return {fromRevision:from,toRevision:to,changedFacts,retainedEvidence:ae.filter(x=>be.includes(x)),addedEvidence:be.filter(x=>!ae.includes(x)),removedEvidence:ae.filter(x=>!be.includes(x)),newlyMissing:newMissing.filter(x=>!oldMissing.includes(x)),routeChange:{from:old?.route ?? null,to:next?.route ?? null},readinessChange:{from:old?.readinessStatus ?? null,to:next?.readinessStatus ?? null},rulesetChanged:a.rulesetId!==b.rulesetId};
+   // Historical rows have not passed source, evidence and rule verification.
+   // Do not present them as decisions until an authoritative evaluator exists.
+   return {fromRevision:from,toRevision:to,changedFacts,retainedEvidence:ae.filter(x=>be.includes(x)),addedEvidence:be.filter(x=>!ae.includes(x)),removedEvidence:ae.filter(x=>!be.includes(x)),evaluationStatus:'UNAVAILABLE',newlyMissing:null,routeChange:{from:null,to:null},readinessChange:{from:null,to:null},rulesetChanged:a.rulesetId!==b.rulesetId};
  }
  async progress(user:AuthenticatedUser,id:string) {
    const item=await this.prisma.case.findFirst({where:{id,...this.scope(user)},select:{currentRevision:true}}); if(!item) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');

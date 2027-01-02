@@ -18,7 +18,7 @@ export class AiClientService {
  private openedAt = 0;
  private probing = false;
  constructor(private readonly config: ConfigService<Environment, true>) {}
- async extractFacts(input: FactsRequest) {
+ async extractFacts(input: FactsRequest, options?: {maxRetries:0}) {
   if (!this.config.get('AI_SERVICE_ENABLED', {infer:true})) throw new AiClientError('DISABLED');
   const parsed = factsRequestSchema.safeParse(input);
   if (!parsed.success) throw new AiClientError('INVALID_REQUEST');
@@ -40,7 +40,7 @@ export class AiClientService {
   const operationId = randomUUID();
   const deadline = Date.now() + Math.min(this.config.get('AI_FACTS_TIMEOUT_MS',{infer:true}),this.config.get('AI_REQUEST_TIMEOUT_MS',{infer:true}) ?? this.config.get('AI_SERVICE_TIMEOUT_MS',{infer:true}));
   try {
-   const retries = this.config.get('AI_MAX_TRANSIENT_RETRIES',{infer:true});
+   const retries: number = options ? options.maxRetries : this.config.get('AI_MAX_TRANSIENT_RETRIES',{infer:true});
    for (let attempt=0; ; attempt++) {
     const current = {...request, requestId:randomUUID()};
     try {

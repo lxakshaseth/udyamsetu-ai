@@ -1,0 +1,14 @@
+{
+  "dataset_id": "synthetic-ocr-smoke",
+  "dataset_version": "1",
+  "module": "OCR",
+  "data_origin": "SYNTHETIC",
+  "license_or_permission": "Synthetic test fixtures",
+  "consent_confirmed": true,
+  "prediction_mode": "MOCK",
+  "sample_count": 2,
+  "samples": [
+    {"sample_id":"one","reference_text_path":"ref-1.txt","prediction_text_path":"pred-1.txt","category":"BUSINESS_INVOICE","predicted_category":"BUSINESS_INVOICE"},
+    {"sample_id":"two","reference_text_path":"ref-2.txt","prediction_text_path":"pred-2.txt","category":"BUSINESS_INVOICE","predicted_category":"UNKNOWN"}
+  ]
+}

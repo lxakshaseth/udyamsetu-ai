@@ -3,6 +3,7 @@ import { PrismaClient, UserRole, UserStatus } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 import { ConversationContextService } from '../src/modules/conversations/services/conversation-context.service';
 import { ConversationsService } from '../src/modules/conversations/conversations.service';
+import { JobsController } from '../src/modules/jobs/jobs.module';
 import { validateEnvironment, Environment } from '../src/config/env';
 import type { PrismaService } from '../src/infrastructure/database/prisma.service';
 const url=process.env.TEST_DATABASE_URL;
@@ -37,6 +38,14 @@ describe('text conversation integration',()=>{
   await expect(service.submit({...owner,id:id(2)},id(50),dto,randomUUID(),'synthetic')).rejects.toMatchObject({status:404});
   await expect(service.submit(owner,id(50),{...dto,expectedRevision:1},randomUUID(),'synthetic')).rejects.toMatchObject({status:409});
  });
- it('builds bounded, scoped context without later turns',async()=>{ const c=await context.build(owner,id(50),2,1); expect(c.confirmedFacts).toEqual({activeSites:2,designatedContact:'confirmed'}); expect(c.recentTurns.every(t=>t.turnNumber<=1)).toBe(true); expect(c.pendingClarifications).toBeNull(); await expect(context.build({...owner,id:id(2)},id(50),2,1)).rejects.toMatchObject({status:404}); });
+ it('builds bounded, scoped context without later turns',async()=>{ const c=await context.build(owner,id(50),2,1); expect(c.confirmedFacts).toEqual({activeSites:2,designatedContact:'confirmed'}); expect(c.recentTurns.every(t=>t.turnNumber<=1)).toBe(true); expect(c.pendingClarifications).toBeNull(); expect(c.missingRequirements).toBeNull(); expect(c.conflicts).toBeNull(); await expect(context.build({...owner,id:id(2)},id(50),2,1)).rejects.toMatchObject({status:404}); });
+ it('withholds conversation history and AI context from case-assigned reviewers',async()=>{
+  if(!await db.assignment.findFirst({where:{caseId:id(50),reviewerId:id(3)}})) await db.assignment.create({data:{caseId:id(50),reviewerId:id(3),assignedById:id(4),validFrom:new Date(Date.now()-1000)}});
+  const reviewer={...owner,id:id(3),role:UserRole.REVIEWER};
+  await expect(service.history(reviewer,id(50),{limit:1})).rejects.toMatchObject({status:404});
+  await expect(context.build(reviewer,id(50),2,1)).rejects.toMatchObject({status:404});
+  const job=await db.job.findFirstOrThrow({where:{caseId:id(50),turnId:{not:null}},select:{id:true}});
+  await expect(new JobsController(db as unknown as PrismaService).get(reviewer,job.id)).rejects.toMatchObject({status:404});
+ });
  it('returns scoped cursor-based history',async()=>{const a=await service.history(owner,id(50),{limit:1}); expect(a.turns).toHaveLength(1); expect(a.pagination.hasMore).toBe(true); const b=await service.history(owner,id(50),{limit:1,cursor:a.pagination.nextCursor ?? undefined}); expect(b.turns[0].turnNumber).toBeGreaterThan(a.turns[0].turnNumber); await expect(service.history({...owner,id:id(2)},id(50),{limit:1})).rejects.toMatchObject({status:404});});
 });

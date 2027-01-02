@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { ApplicationException, ErrorCode } from '../../common/http';
 import type { Environment } from '../../config/env';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { privateDocumentCaseScope } from '../../common/utils/private-document-scope';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { CreateTextTurnDto } from './dto/create-text-turn.dto';
 import { ConversationQueryDto } from './dto/conversation-query.dto';
@@ -12,16 +13,11 @@ const turnSelect={id:true,caseId:true,turnNumber:true,type:true,status:true,lang
 @Injectable()
 export class ConversationsService {
  constructor(private readonly prisma:PrismaService, private readonly config:ConfigService<Environment,true>) {}
- private scope(user:AuthenticatedUser): Prisma.CaseWhereInput {
-   const base:Prisma.CaseWhereInput={deletedAt:null,status:{not:CaseStatus.DELETION_PENDING}};
-   if(user.role===UserRole.OWNER) return {...base,ownerId:user.id};
-   if(user.role===UserRole.REVIEWER) { const now=new Date(); return {...base,assignment_caseId:{some:{reviewerId:user.id,revokedAt:null,validFrom:{lte:now},OR:[{validUntil:null},{validUntil:{gt:now}}]}}}; }
-   return {...base,OR:[]};
- }
- private async accepted(actorId:string,caseId:string,turnId:string) {
+ private scope(user:AuthenticatedUser): Prisma.CaseWhereInput { return privateDocumentCaseScope(user); }
+  private async accepted(actorId:string,caseId:string,turnId:string) {
    const turn=await this.prisma.turn.findFirst({where:{id:turnId,caseId,caseIdRelation:{ownerId:actorId,deletedAt:null,status:{not:CaseStatus.DELETION_PENDING}}},select:{id:true,caseId:true,turnNumber:true,type:true,status:true,language:true,inputRevision:true,createdAt:true,job_turnId:{where:{type:JobType.FACT_EXTRACTION},select:{id:true},take:1}}});
    if(!turn || !turn.job_turnId[0]) throw new ApplicationException(404,ErrorCode.CASE_NOT_FOUND,'Case not found');
-   const {id,job_turnId,...rest}=turn; return {turnId:id,...rest,jobId:job_turnId[0].id,processingAvailable:false};
+   const {id,job_turnId,...rest}=turn; return {turnId:id,...rest,jobId:job_turnId[0].id,processingAvailable:false,processingConfigured:this.config.get('CONVERSATION_WORKER_ENABLED',{infer:true})};
  }
  async submit(user:AuthenticatedUser,caseId:string,dto:CreateTextTurnDto,key:string|undefined,requestId:string) {
    if(user.role!==UserRole.OWNER) throw new ApplicationException(403,ErrorCode.FORBIDDEN,'Forbidden');

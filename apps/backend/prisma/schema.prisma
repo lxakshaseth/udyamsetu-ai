@@ -513,6 +513,7 @@ model Source {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   passage_sourceId Passage[] @relation("Passage_sourceId")
+  schemeVersionSources SchemeVersionSource[]
 
   @@unique([sourceCode, version])
   @@map("sources")
@@ -533,6 +534,7 @@ model Passage {
   createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   sourceIdRelation      Source        @relation("Passage_sourceId", fields: [sourceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   rulePassage_passageId RulePassage[] @relation("RulePassage_passageId")
+  schemeEmbeddings      SchemeEmbedding[]
 
   @@unique([sourceId, passageCode])
   @@index([sourceId, clause])
@@ -623,9 +625,90 @@ model Evaluation {
   requirementResult_evaluationId RequirementResult[] @relation("RequirementResult_evaluationId")
   export_evaluationId            Export[]            @relation("Export_evaluationId")
   escalation_evaluationId        Escalation[]        @relation("Escalation_evaluationId")
+  schemeAssessments              SchemeAssessment[]
 
   @@unique([caseId, revision, rulesetId])
   @@map("evaluations")
+  @@schema("app")
+}
+
+// Additive storage only. No application route publishes or assesses schemes yet.
+model Scheme {
+  id        String          @id @default(uuid()) @db.Uuid
+  code      String          @unique
+  name      String
+  versions  SchemeVersion[]
+
+  @@map("schemes")
+  @@schema("app")
+}
+
+model SchemeVersion {
+  id             String                @id @default(uuid()) @db.Uuid
+  schemeId       String                @map("scheme_id") @db.Uuid
+  version        String
+  published      Boolean               @default(false)
+  active         Boolean               @default(false)
+  effectiveFrom  DateTime              @map("effective_from") @db.Timestamptz(6)
+  effectiveUntil DateTime?             @map("effective_until") @db.Timestamptz(6)
+  scheme         Scheme                @relation(fields: [schemeId], references: [id], onDelete: Restrict)
+  sources        SchemeVersionSource[]
+  indexes        SchemeEmbeddingIndex[]
+  assessments    SchemeAssessment[]
+
+  @@unique([schemeId, version])
+  @@index([published, active, effectiveFrom, effectiveUntil], map: "scheme_versions_published_active_effective_from_effective_until")
+  @@map("scheme_versions")
+  @@schema("app")
+}
+
+model SchemeVersionSource {
+  schemeVersionId String        @map("scheme_version_id") @db.Uuid
+  sourceId        String        @map("source_id") @db.Uuid
+  schemeVersion   SchemeVersion @relation(fields: [schemeVersionId], references: [id], onDelete: Restrict, map: "scheme_version_sources_version_fkey")
+  source          Source        @relation(fields: [sourceId], references: [id], onDelete: Restrict, map: "scheme_version_sources_source_fkey")
+
+  @@id([schemeVersionId, sourceId])
+  @@map("scheme_version_sources")
+  @@schema("app")
+}
+
+model SchemeEmbeddingIndex {
+  id              String            @id @default(uuid()) @db.Uuid
+  schemeVersionId String            @map("scheme_version_id") @db.Uuid
+  modelVersion    String            @map("model_version")
+  dimensions      Int
+  state           String            @default("BUILDING")
+  schemeVersion   SchemeVersion     @relation(fields: [schemeVersionId], references: [id], onDelete: Restrict, map: "scheme_embedding_indexes_version_fkey")
+  embeddings      SchemeEmbedding[]
+
+  @@unique([schemeVersionId, modelVersion], map: "scheme_embedding_indexes_version_model_key")
+  @@map("scheme_embedding_indexes")
+  @@schema("app")
+}
+
+model SchemeEmbedding {
+  indexId      String               @map("index_id") @db.Uuid
+  passageId    String               @map("passage_id") @db.Uuid
+  vector       Float[]              @db.DoublePrecision
+  index        SchemeEmbeddingIndex @relation(fields: [indexId], references: [id], onDelete: Restrict, map: "scheme_embeddings_index_fkey")
+  passage      Passage              @relation(fields: [passageId], references: [id], onDelete: Restrict, map: "scheme_embeddings_passage_fkey")
+
+  @@id([indexId, passageId])
+  @@map("scheme_embeddings")
+  @@schema("app")
+}
+
+model SchemeAssessment {
+  id              String        @id @default(uuid()) @db.Uuid
+  schemeVersionId String        @map("scheme_version_id") @db.Uuid
+  evaluationId    String        @map("evaluation_id") @db.Uuid
+  status          String
+  schemeVersion   SchemeVersion @relation(fields: [schemeVersionId], references: [id], onDelete: Restrict, map: "scheme_assessments_version_fkey")
+  evaluation      Evaluation    @relation(fields: [evaluationId], references: [id], onDelete: Restrict, map: "scheme_assessments_evaluation_fkey")
+
+  @@unique([schemeVersionId, evaluationId], map: "scheme_assessments_version_evaluation_key")
+  @@map("scheme_assessments")
   @@schema("app")
 }
 

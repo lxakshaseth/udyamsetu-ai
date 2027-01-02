@@ -1,0 +1,17 @@
+groups:
+  - name: ai-service
+    rules:
+      - alert: AiServiceHighErrorRate
+        expr: sum(rate(ai_http_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(rate(ai_http_requests_total[5m])), 0.000001) > 0.05 and sum(rate(ai_http_requests_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI service error rate exceeds 5 percent under traffic"
+      - alert: AiProviderErrors
+        expr: sum(rate(ai_provider_requests_total{result=~"error|timeout|rate_limited"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI provider failures are elevated"
